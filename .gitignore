@@ -14,12 +14,20 @@ venv/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
+htmlcov/
+.coverage
+coverage.xml
+dist/
+build/
+*.egg-info/
 
 # Node / Frontend
 node_modules/
-.next/
-out/
-dist/
+apps/web/.next/
+apps/web/out/
+apps/web/coverage/
+apps/web/tsconfig.tsbuildinfo
+*.tsbuildinfo
 
 # Data & runtime artifacts (keep large raw data & DBs out of Git)
 *.duckdb
@@ -27,6 +35,12 @@ dist/
 *.parquet
 *.sqlite
 *.db
+*.xlsx
+data/raw/
+data/bronze/
+data/silver/
+data/gold/
+data/staging/
 tmp/
 logs/
 
