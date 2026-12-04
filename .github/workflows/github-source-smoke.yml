@@ -1,0 +1,68 @@
+name: GitHub Source Smoke Verification
+
+on:
+  workflow_dispatch:
+    inputs:
+      include_sanitized_payload:
+        description: "Include sanitized public repository payload subset in uploaded evidence artifact"
+        required: false
+        default: "true"
+        type: choice
+        options:
+          - "true"
+          - "false"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-source-smoke-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  github-source-smoke:
+    name: Live GitHub REST API Smoke Test (GITHUB_TOKEN)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.12 and sync dependencies
+        run: uv sync --frozen --python 3.12
+
+      - name: Run controlled GitHub REST API smoke verification
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          EXTRA_ARGS=""
+          if [ "${{ inputs.include_sanitized_payload }}" = "true" ]; then
+            EXTRA_ARGS="--include-payload"
+          fi
+          uv run python scripts/github_smoke.py \
+            --output artifacts/github_smoke_evidence.json \
+            ${EXTRA_ARGS}
+
+      - name: Verify evidence artifact contains zero token patterns
+        run: |
+          python3 -c '
+          import pathlib, re, sys
+          text = pathlib.Path("artifacts/github_smoke_evidence.json").read_text(encoding="utf-8")
+          for pat in (r"ghp_", r"github_pat_", r"ghs_", r"Bearer "):
+              if re.search(pat, text):
+                  print(f"ERROR: sensitive pattern matched: {pat}", file=sys.stderr)
+                  sys.exit(1)
+          print("Artifact sanitization check passed.")
+          '
+
+      - name: Upload sanitized smoke evidence artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: github-smoke-evidence
+          path: artifacts/github_smoke_evidence.json
+          retention-days: 14
