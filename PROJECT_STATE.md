@@ -1,7 +1,7 @@
 # OpenSource Radar — Project State
 
-- **Last Updated**: 2026-12-04T17:09:00+05:30
-- **Current Phase**: Phase 2 — Architecture Design & Technical Contracts (**In Progress**)
+- **Last Updated**: 2026-12-04T17:12:00+05:30
+- **Current Phase**: Phase 2 — Architecture Design & Technical Contracts (**Complete — Awaiting Phase 3 Approval**)
 - **Target Branch**: `main`
 - **Remote Repository**: `https://github.com/sushantydv01/OpenSource_Radar.git`
 
@@ -12,7 +12,7 @@
 - Initial remote state: Empty (0 refs, 0 commits, no initial `README.md`)
 - Local repository initialized on `main` and linked to `origin`.
 
-## Research Stream Status
+## Phase 1 Research Stream Status (Baseline `28cbae9`)
 
 | Stream | Scope | Status | Commit Hash |
 | :--- | :--- | :--- | :--- |
@@ -36,57 +36,41 @@
 | A6 (API & UI) | `API_AND_FRONTEND_CONTRACTS.md` | Complete | `5fd425f` |
 | A6 (Deploy & CI/CD) | `DEPLOYMENT_AND_CICD.md` | Complete | `ab81f64` |
 | A7 (QA & Security) | `TESTING_AND_ACCEPTANCE_STRATEGY.md` | Complete | `524978e` |
-| A7 (ADRs) | `PHASE2_ARCHITECTURE_DECISIONS.md` | Complete | Included in A7b commit |
-| Consolidation | `PHASE2_FINAL_REPORT.md`, final `PROJECT_STATE.md` | Pending | Pending |
+| A7 (ADRs) | `PHASE2_ARCHITECTURE_DECISIONS.md` | Complete | `bc04a8e` |
+| Consolidation | `PHASE2_FINAL_REPORT.md`, final `PROJECT_STATE.md`, `README.md` | Complete | Included in consolidation commit |
 
-## Data Source Decisions
+## Key Phase 2 Architectural Decisions (`ADR-001`–`ADR-014`)
 
-### Accepted (with Restrictions)
-- **GitHub REST API (Core/Enrichment)** — `ACCEPT WITH RESTRICTIONS` (use `GITHUB_TOKEN` in Actions CI `1,000/hr` or staggered `48 req/hr` unauthenticated; skip `/topics` & `/license`; avoid `/stats/*` & `/stargazers`).
-- **deps.dev API v3** — `ACCEPT WITH RESTRICTIONS` (pair `:dependencies` with `:requirements` fallback due to `404` on post-`2026-11-10` releases; `CC-BY 4.0` attribution).
-- **OSV.dev API v1 (+ GCS Bulk Dumps)** — `ACCEPT WITH RESTRICTIONS` (deduplicate PyPI 2.00x `GHSA-*`/`PYSEC-*` inflation via `aliases`; recover missing `PYSEC-*` severity via sibling `GHSA-*`; per-source attribution).
-- **npm Registry & Downloads API (`registry.npmjs.org`, `api.npmjs.org`)** — `ACCEPT WITH RESTRICTIONS` (use `gzip` + `ETag` + `/{pkg}/latest`; avoid `install-v1+json` for metadata; query scoped downloads individually; 18-mo window).
-- **PyPI JSON & PEP 691 Simple API (`pypi.org`)** — `ACCEPT WITH RESTRICTIONS` (prefer PEP 691 `/simple/` over deprecated `releases`; use 3-tier license extraction cascade).
-- **pypistats.org Recent Downloads** — `ACCEPT WITH RESTRICTIONS` (180-day rolling window; third-party service over PyPI Linehaul).
+- **Static-First Public Topology (`ADR-007`, `ADR-008`):** GitHub Actions runs scheduled ingestion/ETL/Excel validation and exports 153 static JSON marts (`< 1 MiB` each) to **Cloudflare Pages** (unlimited bandwidth, zero cold starts), with **Cloudflare R2** + **GitHub Releases** for Parquet/`radar.duckdb`/`.xlsx` artifacts and an optional read-only FastAPI parity server (`/api/v1/*`).
+- **23-Table Medallion Warehouse (`ADR-001`, `ADR-006`):** Immutable Raw `.json.gz` -> Bronze -> Silver -> Gold ZSTD Parquet + stateless DuckDB views, strictly separating Category 1–4 temporal lineage and enforcing `>= 7` / `>= 30` forward-only snapshot thresholds for Category 3 trends.
+- **Data Quality & Upstream Caveat Controls (`ADR-003`–`ADR-005`, `ADR-011`, `ADR-013`, `ADR-014`):** 48 validated packages (`@angular/core`, `@nestjs/core`, `torch`), ephemeral `GITHUB_TOKEN` (`1,000 req/hr`, zero personal PATs), `deps.dev` `depth <= 2` (`<= 2,500` nodes) + `:requirements` lag fallback, OSV connected-component clustering + `UNKNOWN` floor (`>= 35.0`), PyPI `info.downloads = -1` rejection, and atomic `latest_valid.json` promotion gating.
+- **Deterministic Analytics, Excel & M3 Guardrails (`ADR-009`, `ADR-010`, `ADR-012`):** 5 deterministic non-AI engines + 44 DuckDB SQL queries; 7-sheet `openpyxl` workbook (`INDEX`/`MATCH` + `SUMIFS`, zero PivotTables, Ubuntu CI LibreOffice UNO `calculateAll()` + `<= 1e-6` reconciliation); Python `3.12`/`3.13` via `uv`, DuckDB `memory_limit='1GB'`, `threads=4`, `NODE_OPTIONS="--max-old-space-size=1024"`, and zero Spark/Kafka/K8s.
 
-### Rejected
-- **GitHub GraphQL API** — `REJECT` (`graphql.limit = 0` unauthenticated).
-- **GitHub `/stats/commit_activity`, `/stats/contributors`, `/stargazers`** — `REJECT` (`202`/`422` `>= 10k` commits; `40k` star pagination cap).
-- **PyPI JSON `info.downloads`** — `REJECT` (hardcoded `-1` on 25/25 packages).
+## Outstanding Risks & Unresolved Items
 
-## Validated Package Universe (48 Packages: 24 npm + 24 PyPI)
-
-- Replaced `npm:angular` -> `npm:@angular/core`, `npm:nestjs` -> `npm:@nestjs/core`, and `pypi:pytorch` -> `pypi:torch`.
-- Full validated inventory and verified GitHub `owner/repo` mappings recorded in [docs/research/phase-1/r4_package_registries/validated_package_universe.csv](docs/research/phase-1/r4_package_registries/validated_package_universe.csv) and [docs/research/phase-1/r4_package_registries/repository_mapping.csv](docs/research/phase-1/r4_package_registries/repository_mapping.csv).
-
-## Outstanding Risks
-
-1. Unauthenticated GitHub IP rate-limit exhaustion (`0/60` observed until `11:20:12Z`); live `200`/`304` repo payloads remain unverified until post-reset run.
-2. `deps.dev` `:dependencies` ~3+ week lag (`404` on recent releases).
-3. 8 GB Apple M3 unified memory ceiling (`DuckDB v2.0.0` `6.3 GiB` default must be capped at `1GB`).
-4. OSV.dev 2.00x PyPI duplication and `31–39%` missing severity on `PYSEC-*` records.
-5. Free-tier backend 512 MB RAM & cold starts (mitigated by Static-First Cloudflare Pages + GitHub Actions CI).
-6. GitHub Actions 60-day schedule auto-disable (mitigated by manifest auto-commits).
-7. `openpyxl` unevaluated formula cache (`None` without Excel/LibreOffice recalculation).
+1. GitHub REST live `200`/`304` repo responses remain `Not verified` from Phase 1 (`0/60` IP exhaustion) and require the first Phase 3 CI/post-reset Smoke Preflight Gate run.
+2. `deps.dev :dependencies` ~3+ week lag (`404` on recent releases) and `pypistats.org` 180-day window / third-party reliability require graceful degradation & explicit UI badges.
+3. Optional Cloudflare R2 setup vs. GitHub-Releases-only binary distribution to be confirmed at Phase 3 start.
 
 ## Commit & Push Log
 
-- `2e513dd` — `chore: establish phase 1 research structure` (pushed & verified on `origin/main`)
-- `a334b95` — `research: evaluate historical data and deployment architecture` (pushed & verified on `origin/main`)
-- `89df325` — `research: validate deps.dev package and dependency endpoints` (pushed & verified on `origin/main`)
-- `e234e55` — `research: assess osv vulnerability data coverage` (pushed & verified on `origin/main`)
-- `900437b` — `research: validate npm and pypi registry metadata` (pushed & verified on `origin/main`)
-- `9512867` — `research: document github rest api feasibility` (pushed & verified on `origin/main`)
-- `28cbae9` — `docs: consolidate phase 1 feasibility findings` (pushed & verified on `origin/main`)
-- `3b5127b` — `docs: define system architecture and data flows` (pushed & verified on `origin/main`)
-- `aca80cd` — `docs: specify canonical data model and warehouse contracts` (pushed & verified on `origin/main`)
-- `dc94bbf` — `docs: design source ingestion and orchestration` (pushed & verified on `origin/main`)
-- `5625f39` — `docs: define deterministic analytical methodology` (pushed & verified on `origin/main`)
-- `6364645` — `docs: specify SQL EDA and Excel architecture` (pushed & verified on `origin/main`)
-- `5fd425f` — `docs: define frontend and API contracts` (pushed & verified on `origin/main`)
-- `ab81f64` — `docs: design deployment and CI CD architecture` (pushed & verified on `origin/main`)
-- `524978e` — `test: define quality and acceptance strategy` (pushed & verified on `origin/main`)
+- `2e513dd` — `chore: establish phase 1 research structure`
+- `a334b95` — `research: evaluate historical data and deployment architecture`
+- `89df325` — `research: validate deps.dev package and dependency endpoints`
+- `e234e55` — `research: assess osv vulnerability data coverage`
+- `900437b` — `research: validate npm and pypi registry metadata`
+- `9512867` — `research: document github rest api feasibility`
+- `28cbae9` — `docs: consolidate phase 1 feasibility findings`
+- `3b5127b` — `docs: define system architecture and data flows`
+- `aca80cd` — `docs: specify canonical data model and warehouse contracts`
+- `dc94bbf` — `docs: design source ingestion and orchestration`
+- `5625f39` — `docs: define deterministic analytical methodology`
+- `6364645` — `docs: specify SQL EDA and Excel architecture`
+- `5fd425f` — `docs: define frontend and API contracts`
+- `ab81f64` — `docs: design deployment and CI CD architecture`
+- `524978e` — `test: define quality and acceptance strategy`
+- `bc04a8e` — `docs: record phase 2 architecture decisions`
 
 ## Next Task
 
-Commit and push `PHASE2_ARCHITECTURE_DECISIONS.md`, then complete final Phase 2 consolidation (`PHASE2_FINAL_REPORT.md` + `PROJECT_STATE.md`).
+**Phase 2 Complete — STOPPED.** Awaiting project owner independent review and explicit approval before beginning Phase 3 implementation.

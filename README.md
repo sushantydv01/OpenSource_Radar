@@ -6,6 +6,7 @@ OpenSource Radar is an analytical platform combining public API ingestion, histo
 
 ## Current Project Phase
 
-- **Phase 1 — Data Feasibility Research** (In Progress)
-- Research documentation: [docs/research/phase-1/PHASE1_FINAL_REPORT.md](docs/research/phase-1/PHASE1_FINAL_REPORT.md)
-- Live project status: [PROJECT_STATE.md](PROJECT_STATE.md)
+- **Phase 1 — Data Feasibility Research:** Complete ([docs/research/phase-1/PHASE1_FINAL_REPORT.md](docs/research/phase-1/PHASE1_FINAL_REPORT.md))
+- **Phase 2 — Architecture Design & Technical Contracts:** Complete ([docs/architecture/phase-2/PHASE2_FINAL_REPORT.md](docs/architecture/phase-2/PHASE2_FINAL_REPORT.md))
+- **Live project status:** [PROJECT_STATE.md](PROJECT_STATE.md)
+- **Phase 3 (Implementation):** Pending owner review and approval
