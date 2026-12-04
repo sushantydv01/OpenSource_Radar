@@ -1,7 +1,7 @@
 # OpenSource Radar — Project State
 
-- **Last Updated**: 2026-12-04T18:35:00+05:30
-- **Current Phase**: Phase 3.1 Complete (Live GitHub Actions Smoke Verified; Proceeding to Phase 3.2)
+- **Last Updated**: 2026-12-04T19:00:00+05:30
+- **Current Phase**: Phase 3.2 Complete (Production Ingestion Engine & Raw/Bronze Pipeline; Awaiting Phase 3.3 Authorization)
 - **Target Branch**: `main`
 - **Remote Repository**: `https://github.com/sushantydv01/OpenSource_Radar.git`
 
@@ -71,6 +71,14 @@
 - **Sanitized Artifact & Fixtures:** `github-smoke-evidence` (`2,345` bytes) uploaded with zero token leakage; offline contract suite (`19` tests) separates `tests/fixtures/github/real/` and `tests/fixtures/github/synthetic/` via `tests/fixtures/manifest.json`.
 - **Report:** [`docs/research/phase-3/PHASE3_1_GITHUB_LIVE_VERIFICATION.md`](docs/research/phase-3/PHASE3_1_GITHUB_LIVE_VERIFICATION.md).
 
+## Phase 3.2 Ingestion Engine & Raw/Bronze Status
+
+- **Five Source Connectors (`src/radar/ingest/sources/`):** `github`, `npm`, `pypi`, `deps_dev`, and `osv` implemented on a shared bounded HTTP client (`http_client.py`, `retry.py`, `rate_limiter.py`, `cache.py`, `provenance.py`).
+- **Immutable Raw & Bronze Parquet (`src/radar/ingest/{raw,bronze}/`):** Append-only gzipped JSON + `.meta.json` sidecars and 8 ZSTD Parquet datasets (`bronze_repository`, `bronze_package`, `bronze_package_release`, `bronze_dependency_declaration`, `bronze_dependency_edge`, `bronze_vulnerability_advisory`, `bronze_source_observation`, `bronze_ingestion_error`).
+- **Orchestration, Quality Gates & CLI (`runner.py`, `manifest.py`, `validation.py`, `cli.py`):** Supports `dry_run` (`194`-request plan), `limited`, and `full` modes with staged atomic promotion (`latest_valid.json`) and `osr-ingest` CLI.
+- **Controlled Live Limited-Run (`0d525714-bd11-441a-b9d0-9cddb9f8a264`):** `PUBLISHED` (`T0_BASELINE`, `4` packages across `npm,pypi,deps_dev,osv`, `26` requests -> `24` HTTP `200` + `2` HTTP `404` `:requirements` fallbacks, `8.105s` wall, `181.94 MB` peak RSS, Raw `2.5 MB`, Bronze `308 KB`, `0` checksum mismatches).
+- **Workflow & Storage Decision:** [`.github/workflows/ingest.yml`](.github/workflows/ingest.yml) (`workflow_dispatch`, schedule commented out pending review) and [`docs/architecture/phase-3/INGESTION_STORAGE_DECISION.md`](docs/architecture/phase-3/INGESTION_STORAGE_DECISION.md) (GitHub Releases primary archive, R2 optional).
+
 ## Outstanding Risks & Unresolved Items
 
 1. Phase 3.1 live-verified 5 representative GitHub repositories; full 48-repository ingestion coverage is verified in Phase 3.2.
@@ -100,7 +108,15 @@
 - `2cb5ca6` — `chore: establish phase 3 project scaffold`
 - `795ac5a` — `test: add github smoke workflow and 48-package validator`
 - `d6111be` — `test: add sanitized github source contract fixtures`
+- `0e1d188` — `docs: finalize phase 3.1 github live verification`
+- `51d2495` — `feat: implement shared ingestion http infrastructure`
+- `2a1bb27` — `feat: add github and package registry connectors`
+- `fe37a34` — `feat: integrate dependency and vulnerability sources`
+- `b0c910a` — `feat: implement immutable raw data storage`
+- `848fa5f` — `feat: implement bronze parquet normalization`
+- `af6657d` — `feat: add ingestion manifests and quality gates`
+- `3f29ea8` — `test: add ingestion cli and end to end pipeline tests`
 
 ## Next Task
 
-Execute **Phase 3.2**: Production Ingestion Engine & Raw/Bronze Data Pipeline.
+Await independent review and authorization to begin **Phase 3.3** (Silver normalization, Gold analytical marts, deterministic scoring, and SQL/Excel analytics).

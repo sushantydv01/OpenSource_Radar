@@ -1,0 +1,9 @@
+# OpenSource Radar — Source Connector Specification (Phase 3.2)
+
+| Connector | Module | Endpoint(s) | Key Contracts & Guardrails |
+|---|---|---|---|
+| **GitHub REST** | [`github.py`](../../../src/radar/ingest/sources/github.py) | `GET /repos/{owner}/{repo}` | Uses CI `GITHUB_TOKEN` (scoped strictly to `api.github.com`); ETag `If-None-Match` (`304` reuse); `open_issues_and_prs_count` preserves PR inclusion; missing license/timestamps remain `null`; GraphQL, `/stats/*`, `/stargazers` excluded. |
+| **npm Registry** | [`npm.py`](../../../src/radar/ingest/sources/npm.py) | `GET https://registry.npmjs.org/{pkg}` | Captures `dist-tags`, `time`, `maintainers`, `license`, `repository`, `versions`; separates `RUNTIME`, `OPTIONAL`, `PEER`, `DEV` declared dependencies; zero tarball downloads. |
+| **PyPI JSON** | [`pypi.py`](../../../src/radar/ingest/sources/pypi.py) | `GET https://pypi.org/pypi/{pkg}/json` | Rejects `info.downloads = -1` (`downloads_value = null`, `downloads_rejected_sentinel = true`); preserves `requires_dist = null` vs `[]`; zero wheel/sdist downloads. |
+| **deps.dev v3** | [`deps_dev.py`](../../../src/radar/ingest/sources/deps_dev.py) | `GET /v3/systems/{sys}/packages/{pkg}`, `:dependencies`, `:requirements` | Bounded BFS (`max_depth=2`, `max_nodes=2500`, `max_edges=10000`, `graph_truncated` flag); `404` on `:dependencies` falls back to `:requirements` with `DECLARED_ONLY` (never treated as resolved graph). States: `RESOLVED`, `DECLARED_ONLY`, `STALE_RESOLVED`, `UNAVAILABLE`. |
+| **OSV.dev v1** | [`osv.py`](../../../src/radar/ingest/sources/osv.py) | `POST /v1/querybatch`, `GET /v1/vulns/{id}` | Batched queries (`batch_size=24`); preserves all advisory IDs and `aliases` for Phase 3.3 connected-component clustering; missing severity preserved as `"UNKNOWN"` (never `0`); no risk scoring in Phase 3.2. |

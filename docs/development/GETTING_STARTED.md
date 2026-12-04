@@ -52,3 +52,12 @@ From the repository root:
 make check
 make build-web
 ```
+
+## 5. Ingestion CLI (`osr-ingest`, Phase 3.2)
+
+- **Dry-run (default, zero writes/network):** `uv run osr-ingest dry-run`
+- **Limited live run (public sources):** `uv run osr-ingest run --mode limited --sources npm,pypi,deps_dev,osv --packages react,zod,fastapi,pydantic`
+- **Full 48-package run (CI recommended for `GITHUB_TOKEN`):** `uv run osr-ingest run --mode full`
+- **Inspect / validate run manifest:** `uv run osr-ingest inspect --run-id <RUN_ID>` and `uv run osr-ingest validate --run-id <RUN_ID>`
+
+See [docs/architecture/phase-3/INGESTION_ENGINE_DESIGN.md](../architecture/phase-3/INGESTION_ENGINE_DESIGN.md) for staging, recovery, and Parquet inspection details.

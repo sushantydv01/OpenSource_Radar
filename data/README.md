@@ -6,4 +6,5 @@ This directory is reserved for local Medallion data zones during later implement
 - `bronze/` — Typed HTTP envelope Parquet partitions (gitignored)
 - `silver/` — Normalized, deduplicated entity/event/graph Parquet partitions (gitignored)
 - `gold/` — Analytical Gold marts + `radar.duckdb` views (gitignored)
-- `manifests/` — Lightweight atomic `latest_valid.json` promotion pointers (Phase 3.6)
+- `staging/` — Per-run isolated Raw & Bronze staging directories before atomic promotion (gitignored)
+- `manifests/` — Run manifests (`runs/{run_id}.json`), `etag_cache.json`, and atomic `latest_valid.json` pointer (gitignored)
