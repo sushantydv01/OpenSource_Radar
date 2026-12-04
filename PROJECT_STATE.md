@@ -1,6 +1,6 @@
 # OpenSource Radar — Project State
 
-- **Last Updated**: 2026-12-04T16:19:00+05:30
+- **Last Updated**: 2026-12-04T16:22:00+05:30
 - **Current Phase**: Phase 1 — Data Feasibility Research
 - **Target Branch**: `main`
 - **Remote Repository**: `https://github.com/sushantydv01/OpenSource_Radar.git`
@@ -19,8 +19,8 @@
 | Setup | Remote verification & Phase 1 research structure | Complete | `2e513dd` |
 | R1 | GitHub REST API feasibility | Pre-reset complete; awaiting `11:20:12Z` rate-limit reset for HTTP 200 samples | Pending |
 | R2 | deps.dev API v3 feasibility | Complete | `89df325` |
-| R3 | OSV.dev security vulnerability API feasibility | Complete | Included in R3 commit |
-| R4 | npm & PyPI registry metadata + 48-package universe | In Progress | Pending |
+| R3 | OSV.dev security vulnerability API feasibility | Complete | `e234e55` |
+| R4 | npm & PyPI registry metadata + 48-package universe | Complete | Included in R4 commit |
 | R5 | Historical data, storage, DuckDB/M3 8GB, Excel & deployment | Complete | `a334b95` |
 | Consolidation | Consolidated source matrix & `PHASE1_FINAL_REPORT.md` | Pending | Pending |
 
@@ -44,6 +44,10 @@
   - **Accept with Restrictions**: Zero-auth, zero-rate-limit public API (`POST /v1/query`, `POST /v1/querybatch`, `GET /v1/vulns/{id}`) plus GCS bulk dumps (`gs://osv-vulnerabilities/{ECOSYSTEM}/all.zip` + `modified_id.csv`); per-source licensing (`CC-BY 4.0` GHSA/PYSEC/NVD, `Apache 2.0` `MAL-*`).
   - **2.00x PyPI Duplication & Missing Severity Traps (`Verified through live API testing`)**: Package queries return both `GHSA-*` and `PYSEC-*` for the same CVE (`PyPI/django`: 324 raw -> 162 alias clusters); `39.2%` of `PyPI/django` raw records omit all severity fields (mostly `PYSEC-*`), recoverable via `aliases` sibling `GHSA-*` records.
   - **Two-Dimension Exposure Model (`Recommended design decision`)**: Separate Version-Specific Active Exposure (alias-deduped, CVSS/severity resolved, `MAL-*` flagged, deterministic safe-upgrade version) from Package Historical Advisory Profile (context only, never a penalty score).
+- **R4 (npm & PyPI Registries + 48-Package Universe)**:
+  - **Accept with Restrictions**: `registry.npmjs.org`, `pypi.org`, `api.npmjs.org` (scoped packages fail bulk `HTTP 400`, query individually), and `pypistats.org` (`180-day` window; **PyPI JSON `downloads: -1` rejected**). Both registries support `Accept-Encoding: gzip` (`82–92%` reduction) and `ETag` / `304 Not Modified`.
+  - **npm `install-v1+json` Trap (`Verified through live API testing`)**: Strips `time`, `maintainers`, `repository`, `license`, `keywords`, and `readme` (`0/26`) while still reaching `24.61 MiB` (`next`). Use `GET /{pkg}/latest` (`1–16 KiB`) for daily checks + gzipped full packument with `ETag` when release history is needed.
+  - **Cohort Corrections (`Verified through live API testing` & `Recommended design decision`)**: Replaced 3 invalid/placeholder packages: `npm:angular` (EOL deprecated 1.8.3) -> `npm:@angular/core`; `npm:nestjs` (abandoned 2015 `0.0.1` placeholder) -> `npm:@nestjs/core`; `pypi:pytorch` (official placeholder `1.0.2`) -> `pypi:torch`. All **48 validated packages** (`24 npm + 24 PyPI`) verified `HTTP 200` with live-verified (`HEAD 200`) GitHub `owner/repo` mappings (handling `react` `facebook->react` move, `next` bare shorthand, `prisma` RC-as-latest & `prisma-cli`/`orm` redirect, and `tensorflow` `Download` URL extraction).
 - **R5 (Data Architecture, Hardware, Excel & Deployment)**:
   - **Historical Data**: Native historical events exist in npm `time`, PyPI PEP 691/700 Simple JSON `upload-time` (legacy `/pypi/{pkg}/json` `releases` deprecated), `deps.dev` `publishedAt`, and `OSV.dev` `published`/`modified`. Downloads are windowed (`~18 months` npm, `180 days` `pypistats.org`). GitHub stars/forks/issues and composite risk scores cannot be backfilled and must be collected forward-only from `T0`.
   - **DuckDB / 8 GB M3**: `DuckDB CLI v2.0.0` defaults to `6.3 GiB` RAM and `8` threads (`Verified through live API testing`); Phase 2+ must cap DuckDB at `memory_limit='1GB'`, `threads=4`, `preserve_insertion_order=false` locally (and `<= 256MB` in 512 MB containers). Recommend pinning Python `3.12`/`3.13` via `uv` even though core wheels resolve on `3.14.3`. Explicitly reject Spark, Kafka, and Kubernetes.
@@ -55,7 +59,8 @@
 - `2e513dd` — `chore: establish phase 1 research structure` (pushed & verified on `origin/main`)
 - `a334b95` — `research: evaluate historical data and deployment architecture` (pushed & verified on `origin/main`)
 - `89df325` — `research: validate deps.dev package and dependency endpoints` (pushed & verified on `origin/main`)
+- `e234e55` — `research: assess osv vulnerability data coverage` (pushed & verified on `origin/main`)
 
 ## Next Task
 
-Commit and push Stream R3 deliverables, then import/validate R4 and execute post-reset R1 GitHub live tests after `11:20:12Z`.
+Commit and push Stream R4 deliverables, then execute post-reset R1 GitHub live tests after `11:20:12Z` (`16:50:12 IST`), import R1, and produce final consolidation (`PHASE1_FINAL_REPORT.md` + `data_source_matrix.csv`).

@@ -1,0 +1,52 @@
+ecosystem,package_name,cohort_decision,raw_repository_url,raw_homepage_url,monorepo_directory,normalized_github_owner_repo,github_http_head_status,normalization_method,mapping_quality,notes
+npm,react,INCLUDED,git+https://github.com/react/react.git,https://react.dev/,packages/react,react/react,200,monorepo_directory,MONOREPO,MONOREPO(packages/react); GITHUB_ORG_MOVED_FACEBOOK_TO_REACT
+npm,vue,INCLUDED,git+https://github.com/vuejs/core.git,https://vuejs.org/,,vuejs/core,200,exact,EXACT,Clean exact GitHub mapping
+npm,angular,EXCLUDED_DEPRECATED,git+https://github.com/angular/angular.js.git,http://angularjs.org,,angular/angular.js,200,exact,EXACT,DEPRECATED
+npm,@angular/core,REPLACEMENT_INCLUDED,git+https://github.com/angular/angular.git,https://github.com/angular/angular#readme,packages/core,angular/angular,200,monorepo_directory,MONOREPO,MONOREPO(packages/core)
+npm,svelte,INCLUDED,git+https://github.com/sveltejs/svelte.git,https://svelte.dev,packages/svelte,sveltejs/svelte,200,monorepo_directory,MONOREPO,MONOREPO(packages/svelte)
+npm,next,INCLUDED,vercel/next.js,https://nextjs.org,,vercel/next.js,200,npm_bare_shorthand,SHORTHAND_NORMALIZED,BARE_REPO_SHORTHAND; LARGE_PACKUMENT_30.2MB
+npm,nuxt,INCLUDED,git+https://github.com/nuxt/nuxt.git,https://nuxt.com,packages/nuxt,nuxt/nuxt,200,monorepo_directory,MONOREPO,MONOREPO(packages/nuxt)
+npm,express,INCLUDED,git+https://github.com/expressjs/express.git,https://expressjs.com/,,expressjs/express,200,exact,EXACT,Clean exact GitHub mapping
+npm,fastify,INCLUDED,git+https://github.com/fastify/fastify.git,https://fastify.dev/,,fastify/fastify,200,exact,EXACT,Clean exact GitHub mapping
+npm,nestjs,EXCLUDED_PLACEHOLDER,,,,,N/A,missing,MISSING,PLACEHOLDER_OR_ABANDONED_0.0.1; MISSING_REPO
+npm,@nestjs/core,REPLACEMENT_INCLUDED,git+https://github.com/nestjs/nest.git,https://nestjs.com,packages/core,nestjs/nest,200,monorepo_directory,MONOREPO,MONOREPO(packages/core)
+npm,vite,INCLUDED,git+https://github.com/vitejs/vite.git,https://vite.dev,packages/vite,vitejs/vite,200,monorepo_directory,MONOREPO,MONOREPO(packages/vite); LARGE_PACKUMENT_37.2MB
+npm,webpack,INCLUDED,git+https://github.com/webpack/webpack.git,https://github.com/webpack/webpack,,webpack/webpack,200,exact,EXACT,Clean exact GitHub mapping
+npm,typescript,INCLUDED,git+https://github.com/microsoft/TypeScript.git,https://www.typescriptlang.org/,,microsoft/TypeScript,200,exact,EXACT,LARGE_PACKUMENT_15.3MB
+npm,eslint,INCLUDED,git+https://github.com/eslint/eslint.git,https://eslint.org,,eslint/eslint,200,exact,EXACT,Clean exact GitHub mapping
+npm,prettier,INCLUDED,git+https://github.com/prettier/prettier.git,https://prettier.io,,prettier/prettier,200,exact,EXACT,Clean exact GitHub mapping
+npm,lodash,INCLUDED,git+https://github.com/lodash/lodash.git,https://lodash.com/,,lodash/lodash,200,exact,EXACT,Clean exact GitHub mapping
+npm,zod,INCLUDED,git+https://github.com/colinhacks/zod.git,https://zod.dev,,colinhacks/zod,200,exact,EXACT,Clean exact GitHub mapping
+npm,axios,INCLUDED,git+https://github.com/axios/axios.git,https://axios-http.com,,axios/axios,200,exact,EXACT,Clean exact GitHub mapping
+npm,prisma,INCLUDED,https://github.com/prisma/prisma-cli.git,https://github.com/prisma/prisma-cli#readme,packages/prisma,prisma/prisma-cli,200,monorepo_directory,MONOREPO,MONOREPO(packages/prisma); RC_TAGGED_AS_LATEST; REPO_PRISMA_CLI_VS_ORM_REDIRECT; LARGE_PACKUMENT_42.2MB
+npm,mongoose,INCLUDED,git://github.com/Automattic/mongoose.git,https://mongoosejs.com,,Automattic/mongoose,200,exact,EXACT,Clean exact GitHub mapping
+npm,playwright,INCLUDED,git+https://github.com/microsoft/playwright.git,https://playwright.dev,,microsoft/playwright,200,exact,EXACT,LARGE_PACKUMENT_16.3MB
+npm,jest,INCLUDED,git+https://github.com/jestjs/jest.git,https://jestjs.io/,packages/jest,jestjs/jest,200,monorepo_directory,MONOREPO,MONOREPO(packages/jest)
+npm,vitest,INCLUDED,git+https://github.com/vitest-dev/vitest.git,https://vitest.dev,packages/vitest,vitest-dev/vitest,200,monorepo_directory,MONOREPO,MONOREPO(packages/vitest)
+npm,tailwindcss,INCLUDED,https://github.com/tailwindlabs/tailwindcss.git,https://tailwindcss.com,packages/tailwindcss,tailwindlabs/tailwindcss,200,monorepo_directory,MONOREPO,MONOREPO(packages/tailwindcss); LARGE_PACKUMENT_10.6MB
+npm,redux,INCLUDED,git+https://github.com/reduxjs/redux.git,http://redux.js.org,,reduxjs/redux,200,exact,EXACT,Clean exact GitHub mapping
+pypi,numpy,INCLUDED,https://github.com/numpy/numpy,,,numpy/numpy,200,exact,EXACT,HAS_1_YANKED_RELEASES
+pypi,pandas,INCLUDED,https://github.com/pandas-dev/pandas,,,pandas-dev/pandas,200,exact,EXACT,HAS_1_YANKED_RELEASES
+pypi,scipy,INCLUDED,https://github.com/scipy/scipy,,,scipy/scipy,200,exact,EXACT,FULL_LICENSE_TEXT_IN_INFO_LICENSE; HAS_2_YANKED_RELEASES
+pypi,scikit-learn,INCLUDED,https://github.com/scikit-learn/scikit-learn,,,scikit-learn/scikit-learn,200,exact,EXACT,Clean exact GitHub mapping
+pypi,pytorch,EXCLUDED_PLACEHOLDER,,,,,N/A,missing,MISSING,OFFICIAL_PLACEHOLDER_FOR_TORCH; MISSING_REPO
+pypi,torch,REPLACEMENT_INCLUDED,https://github.com/pytorch/pytorch,,,pytorch/pytorch,200,exact,EXACT,Clean exact GitHub mapping
+pypi,tensorflow,INCLUDED,https://github.com/tensorflow/tensorflow/tags,https://www.tensorflow.org/,,tensorflow/tensorflow,200,monorepo_subpath,SUBPATH_STRIPPED,REPO_EXTRACTED_FROM_DOWNLOAD_URL_TAGS_SUBPATH
+pypi,fastapi,INCLUDED,https://github.com/fastapi/fastapi,,,fastapi/fastapi,200,exact,EXACT,Clean exact GitHub mapping
+pypi,django,INCLUDED,https://github.com/django/django,,,django/django,200,exact,EXACT,HAS_2_YANKED_RELEASES
+pypi,flask,INCLUDED,https://github.com/pallets/flask/,,,pallets/flask,200,exact,EXACT,Clean exact GitHub mapping
+pypi,pydantic,INCLUDED,https://github.com/pydantic/pydantic,,,pydantic/pydantic,200,exact,EXACT,HAS_2_YANKED_RELEASES
+pypi,requests,INCLUDED,https://github.com/psf/requests,,,psf/requests,200,exact,EXACT,HAS_2_YANKED_RELEASES
+pypi,httpx,INCLUDED,https://github.com/encode/httpx,,,encode/httpx,200,exact,EXACT,Clean exact GitHub mapping
+pypi,sqlalchemy,INCLUDED,https://github.com/sqlalchemy/sqlalchemy,,,sqlalchemy/sqlalchemy,200,exact,EXACT,HAS_3_YANKED_RELEASES; LARGE_PROJECT_JSON_5.8MB
+pypi,polars,INCLUDED,https://github.com/pola-rs/polars,,,pola-rs/polars,200,exact,EXACT,FULL_LICENSE_TEXT_IN_INFO_LICENSE; HAS_67_YANKED_RELEASES
+pypi,matplotlib,INCLUDED,https://github.com/matplotlib/matplotlib,,,matplotlib/matplotlib,200,exact,EXACT,FULL_LICENSE_TEXT_IN_INFO_LICENSE; HAS_1_YANKED_RELEASES
+pypi,seaborn,INCLUDED,https://github.com/mwaskom/seaborn,,,mwaskom/seaborn,200,exact,EXACT,LICENSE_CLASSIFIER_ONLY
+pypi,jupyterlab,INCLUDED,https://github.com/jupyterlab/jupyterlab,,,jupyterlab/jupyterlab,200,exact,EXACT,FULL_LICENSE_TEXT_IN_INFO_LICENSE
+pypi,pytest,INCLUDED,https://github.com/pytest-dev/pytest,,,pytest-dev/pytest,200,exact,EXACT,HAS_1_YANKED_RELEASES
+pypi,ruff,INCLUDED,https://github.com/astral-sh/ruff,https://docs.astral.sh/ruff,,astral-sh/ruff,200,exact,EXACT,HAS_4_YANKED_RELEASES; LARGE_PROJECT_JSON_6.0MB
+pypi,black,INCLUDED,https://github.com/psf/black,,,psf/black,200,exact,EXACT,HAS_1_YANKED_RELEASES
+pypi,streamlit,INCLUDED,https://github.com/streamlit/streamlit,,,streamlit/streamlit,200,exact,EXACT,Clean exact GitHub mapping
+pypi,transformers,INCLUDED,https://github.com/huggingface/transformers,https://github.com/huggingface/transformers,,huggingface/transformers,200,exact,EXACT,HAS_6_YANKED_RELEASES
+pypi,xgboost,INCLUDED,https://github.com/dmlc/xgboost,,,dmlc/xgboost,200,exact,EXACT,HAS_1_YANKED_RELEASES
+pypi,celery,INCLUDED,https://github.com/celery/celery,https://docs.celeryq.dev/,,celery/celery,200,exact,EXACT,HAS_2_YANKED_RELEASES

@@ -56,15 +56,28 @@ See [r3_osv/r3_osv_report.md](r3_osv/r3_osv_report.md) and [r3_osv/osv_endpoint_
 
 ## 7. npm Findings
 
-*Pending Stream R4.*
+See [r4_package_registries/npm_feasibility_report.md](r4_package_registries/npm_feasibility_report.md) and [r4_package_registries/cross_ecosystem_comparison.md](r4_package_registries/cross_ecosystem_comparison.md).
+
+- **Payload Sizes & Transport (`Verified through live API testing`)**: Across 26 npm candidates, full packuments (`GET /{pkg}`) totaled `194.78 MiB` uncompressed (median `2.21 MiB`, max `42.23 MiB` on `prisma` with `9,458` releases). `Accept-Encoding: gzip` cuts `prisma` to `5.44 MiB` (`87.1%`) and `next` to `2.30 MiB` (`92.4%`). `ETag` + `If-None-Match` returns `304 Not Modified` (`0` bytes).
+- **Abbreviated Metadata Caveat (`Verified through live API testing`)**: `Accept: application/vnd.npm.install-v1+json` cuts total size `54.94%` (`87.78 MiB`), but **strips `time`, `maintainers`, `repository`, `license`, `keywords`, and `readme` (`0/26`)** while keeping `deprecated`. `GET /{pkg}/latest` (`120.4 KiB` total across 26 packages) preserves `repository`, `license`, `dependencies`, and `deprecated` without release history.
+- **Downloads API (`Verified through official documentation` / `Verified through live API testing`)**: `api.npmjs.org` covers up to `18 months` (`1–3` day lag). Bulk comma-separated requests fail with **`HTTP 400`** if scoped packages (`@angular/core`, `@nestjs/core`) are included.
 
 ## 8. PyPI Findings
 
-*Pending Stream R4.*
+See [r4_package_registries/pypi_feasibility_report.md](r4_package_registries/pypi_feasibility_report.md) and [r4_package_registries/metadata_coverage_report.md](r4_package_registries/metadata_coverage_report.md).
+
+- **Payload Sizes & Deprecations (`Verified through official documentation` / `Verified through live API testing`)**: `/pypi/{pkg}/json` totaled `34.55 MiB` across 25 candidates (max `5.96 MiB` on `ruff`, `1.05 MiB` gzipped), while `/pypi/{pkg}/{ver}/json` totaled `1.03 MiB` (`97.02%` smaller). PyPI `releases` in `/pypi/{pkg}/json` is officially deprecated in favor of PEP 691 `/simple/{pkg}/`, and `downloads` is **`-1` on 25/25 packages** (`pypistats.org/api/packages/{pkg}/recent` returned `200` on `25/25`, capped at `180 days`).
+- **License & Yanked Fragmentation (`Verified through live API testing`)**: `15/25` use PEP 639 `license_expression` (`info.license == null`), `4/25` put full license text in `info.license`, `4/25` use short strings, `1/25` (`seaborn`) uses `classifiers` only, and `1/25` (`pytorch`) has none. `15/25` have yanked historical releases (`polars`: `67/435`).
 
 ## 9. Package Universe Validation
 
-*Pending Stream R4.*
+See [r4_package_registries/validated_package_universe.csv](r4_package_registries/validated_package_universe.csv) and [r4_package_registries/repository_mapping.csv](r4_package_registries/repository_mapping.csv).
+
+- **Cohort Corrections (`Verified through live API testing` & `Recommended design decision`)**:
+  1. `npm:angular` (EOL deprecated `1.8.3`, 10 OSV vulns) -> replaced with **`npm:@angular/core`** (`22.3.2`, `angular/angular`).
+  2. `npm:nestjs` (abandoned 2015 `0.0.1` placeholder, missing repo) -> replaced with **`npm:@nestjs/core`** (`12.6.3`, `nestjs/nest`).
+  3. `pypi:pytorch` (official placeholder `1.0.2`, missing repo/license, triggers `PYSEC-2026-1856`) -> replaced with **`pypi:torch`** (`2.15.0`, `pytorch/pytorch`).
+- **Final Validated 48-Package Universe (`24 npm + 24 PyPI`)**: All 48 packages returned `HTTP 200` on registry + downloads APIs, have identifiable licenses, and resolved to unique `HEAD 200` GitHub `owner/repo` slugs (with parser rules for `next` bare shorthand `vercel/next.js`, `react` `facebook->react` `301`, `prisma` `8.0.0-rc.40` & `prisma-cli`/`orm`, `tensorflow` `Download` URL, and `10/24` npm monorepos).
 
 ## 10. Historical Data Strategy
 
