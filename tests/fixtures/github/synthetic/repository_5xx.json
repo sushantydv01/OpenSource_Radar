@@ -1,0 +1,14 @@
+{
+  "provenance": "synthetic",
+  "note": "SYNTHETIC TEST FIXTURE — represents transient HTTP 503 Service Unavailable response",
+  "source": "github_rest_api",
+  "endpoint": "https://api.github.com/repos/vitejs/vite",
+  "http_status": 503,
+  "headers": {
+    "retry-after": "1",
+    "x-github-api-version": "2022-11-28"
+  },
+  "body": {
+    "message": "Service Unavailable"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "provenance": "real",
+  "source": "github_rest_api",
+  "endpoint": "https://api.github.com/repos/facebook/react",
+  "http_status": 403,
+  "captured_at_utc": "2026-12-04T10:40:18.456863+00:00",
+  "headers": {
+    "x-github-media-type": "github.v3; format=json",
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "0",
+    "x-ratelimit-used": "60",
+    "x-ratelimit-resource": "core",
+    "x-ratelimit-reset": "1796383212"
+  },
+  "body": {
+    "documentation_url": "https://docs.github.com/rest/overview/resources-in-the-rest-api#rate-limiting",
+    "message": "API rate limit exceeded for <REDACTED_CLIENT_IP>. (But here's the good news: Authenticated requests get a higher rate limit. Check out the documentation for more details.)"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "manifest_version": "1.0.0",
+  "fixtures": [
+    {
+      "path": "github/real/rate_limit_200.json",
+      "source": "github_rest_api",
+      "endpoint": "https://api.github.com/rate_limit",
+      "capture_date": "2026-12-04T12:17:11.125266Z",
+      "provenance": "real",
+      "sanitization_performed": "Stripped auth/cookie/runner headers; retained rate-limit bucket counts only.",
+      "schema_version": "1.0.0"
+    },
+    {
+      "path": "github/real/rate_limit_403.json",
+      "source": "github_rest_api",
+      "endpoint": "https://api.github.com/repos/facebook/react",
+      "capture_date": "2026-12-04T10:40:18.456863+00:00",
+      "provenance": "real",
+      "sanitization_performed": "Redacted client IP in error message; stripped transport/auth headers.",
+      "schema_version": "1.0.0"
+    },
+    {
+      "path": "github/synthetic/repository_200.json",
+      "source": "github_rest_api",
+      "endpoint": "https://api.github.com/repos/vitejs/vite",
+      "capture_date": "2026-12-04",
+      "provenance": "synthetic",
+      "sanitization_performed": "Synthetic contract fixture; no live credentials or runner metadata.",
+      "schema_version": "1.0.0"
+    },
+    {
+      "path": "github/synthetic/repository_304.json",
+      "source": "github_rest_api",
+      "endpoint": "https://api.github.com/repos/vitejs/vite",
+      "capture_date": "2026-12-04",
+      "provenance": "synthetic",
+      "sanitization_performed": "Synthetic conditional 304 fixture; no live credentials.",
+      "schema_version": "1.0.0"
+    },
+    {
+      "path": "github/synthetic/repository_404.json",
+      "source": "github_rest_api",
+      "endpoint": "https://api.github.com/repos/sushantydv01/__nonexistent_radar_probe__",
+      "capture_date": "2026-12-04",
+      "provenance": "synthetic",
+      "sanitization_performed": "Synthetic 404 Not Found fixture; no live credentials.",
+      "schema_version": "1.0.0"
+    },
+    {
+      "path": "github/synthetic/repository_5xx.json",
+      "source": "github_rest_api",
+      "endpoint": "https://api.github.com/repos/vitejs/vite",
+      "capture_date": "2026-12-04",
+      "provenance": "synthetic",
+      "sanitization_performed": "Synthetic 503 Service Unavailable fixture for retry testing.",
+      "schema_version": "1.0.0"
+    }
+  ]
+}

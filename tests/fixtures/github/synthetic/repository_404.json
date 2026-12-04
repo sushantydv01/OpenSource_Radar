@@ -1,0 +1,18 @@
+{
+  "provenance": "synthetic",
+  "note": "SYNTHETIC TEST FIXTURE — represents HTTP 404 Not Found response",
+  "source": "github_rest_api",
+  "endpoint": "https://api.github.com/repos/sushantydv01/__nonexistent_radar_probe__",
+  "http_status": 404,
+  "headers": {
+    "x-github-api-version": "2022-11-28",
+    "x-ratelimit-limit": "1000",
+    "x-ratelimit-remaining": "997",
+    "x-ratelimit-reset": "1796389200"
+  },
+  "body": {
+    "message": "Not Found",
+    "documentation_url": "https://docs.github.com/rest/repos/repos#get-a-repository",
+    "status": "404"
+  }
+}

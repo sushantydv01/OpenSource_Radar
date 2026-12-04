@@ -1,0 +1,34 @@
+{
+  "provenance": "real",
+  "source": "github_rest_api",
+  "endpoint": "https://api.github.com/rate_limit",
+  "http_status": 200,
+  "captured_at_utc": "2026-12-04T12:17:11.125266Z",
+  "headers": {
+    "x-ratelimit-limit": "60",
+    "x-ratelimit-remaining": "0",
+    "x-ratelimit-reset": "1796386908"
+  },
+  "body": {
+    "resources": {
+      "core": {
+        "limit": 60,
+        "used": 60,
+        "remaining": 0,
+        "reset": 1796386908
+      },
+      "search": {
+        "limit": 10,
+        "used": 0,
+        "remaining": 10,
+        "reset": 1796386690
+      },
+      "graphql": {
+        "limit": 0,
+        "used": 0,
+        "remaining": 0,
+        "reset": 1796390230
+      }
+    }
+  }
+}

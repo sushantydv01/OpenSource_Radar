@@ -1,0 +1,15 @@
+{
+  "provenance": "synthetic",
+  "note": "SYNTHETIC TEST FIXTURE — represents conditional HTTP 304 Not Modified response",
+  "source": "github_rest_api",
+  "endpoint": "https://api.github.com/repos/vitejs/vite",
+  "http_status": 304,
+  "headers": {
+    "etag": "W/\"synthetic-vite-etag-001\"",
+    "x-github-api-version": "2022-11-28",
+    "x-ratelimit-limit": "1000",
+    "x-ratelimit-remaining": "998",
+    "x-ratelimit-reset": "1796389200"
+  },
+  "body": null
+}
