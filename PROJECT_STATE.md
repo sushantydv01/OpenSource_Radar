@@ -1,6 +1,6 @@
 # OpenSource Radar — Project State
 
-- **Last Updated**: 2026-12-04T16:10:00+05:30
+- **Last Updated**: 2026-12-04T16:15:00+05:30
 - **Current Phase**: Phase 1 — Data Feasibility Research
 - **Target Branch**: `main`
 - **Remote Repository**: `https://github.com/sushantydv01/OpenSource_Radar.git`
@@ -16,12 +16,12 @@
 
 | Stream | Scope | Status | Commit Hash |
 | :--- | :--- | :--- | :--- |
-| Setup | Remote verification & Phase 1 research structure | In Progress (initial commit pending) | Pending |
-| R1 | GitHub REST API feasibility | Pending (note: unauthenticated IP rate limit currently 0/60 until `16:50:12 IST`) | Pending |
-| R2 | deps.dev API v3 feasibility | Pending | Pending |
-| R3 | OSV.dev security vulnerability API feasibility | Pending | Pending |
-| R4 | npm & PyPI registry metadata + 48-package universe | Pending | Pending |
-| R5 | Historical data, storage, DuckDB/M3 8GB, Excel & deployment | Pending | Pending |
+| Setup | Remote verification & Phase 1 research structure | Complete | `2e513dd` |
+| R1 | GitHub REST API feasibility | Pre-reset complete; awaiting `11:20:12Z` rate-limit reset for HTTP 200 samples | Pending |
+| R2 | deps.dev API v3 feasibility | In Progress | Pending |
+| R3 | OSV.dev security vulnerability API feasibility | In Progress | Pending |
+| R4 | npm & PyPI registry metadata + 48-package universe | In Progress | Pending |
+| R5 | Historical data, storage, DuckDB/M3 8GB, Excel & deployment | Complete | Included in R5 commit |
 | Consolidation | Consolidated source matrix & `PHASE1_FINAL_REPORT.md` | Pending | Pending |
 
 ## Data Source Decisions
@@ -34,10 +34,18 @@
 2. Local host Python is `3.14.3`; wheel compatibility for data/backend stack remains to be verified in R5.
 3. Hardware constraint: Apple M3 with 8 GB unified memory requires bounded, streaming ingestion and disciplined memory limits.
 
+## Key Findings Summary (Updated Incrementally)
+
+- **R5 (Data Architecture, Hardware, Excel & Deployment)**:
+  - **Historical Data**: Native historical events exist in npm `time`, PyPI PEP 691/700 Simple JSON `upload-time` (legacy `/pypi/{pkg}/json` `releases` deprecated), `deps.dev` `publishedAt`, and `OSV.dev` `published`/`modified`. Downloads are windowed (`~18 months` npm, `180 days` `pypistats.org`). GitHub stars/forks/issues and composite risk scores cannot be backfilled and must be collected forward-only from `T0`.
+  - **DuckDB / 8 GB M3**: `DuckDB CLI v2.0.0` defaults to `6.3 GiB` RAM and `8` threads (`Verified through live API testing`); Phase 2+ must cap DuckDB at `memory_limit='1GB'`, `threads=4`, `preserve_insertion_order=false` locally (and `<= 256MB` in 512 MB containers). Recommend pinning Python `3.12`/`3.13` via `uv` even though core wheels resolve on `3.14.3`. Explicitly reject Spark, Kafka, and Kubernetes.
+  - **Excel (`openpyxl 3.1.5`)**: Does **not** evaluate formulas or create PivotTables/PivotCharts from scratch; use `INDEX`/`MATCH` + `SUMIFS`, explicit formula-driven Scenario Matrices, precomputed KPIs alongside live formula tabs, and LibreOffice headless recalculation validation in Ubuntu CI (`soffice` is absent locally).
+  - **Public Deployment**: Static-first architecture recommended (GitHub Actions scheduled ETL + anti-60-day-disable manifest commit -> Cloudflare Pages `< 25 MiB`/file + GitHub Releases/R2 for large Parquet/`.xlsx` downloads; Render/Railway 512 MB free containers optional only for dynamic filtering/exports).
+
 ## Commit & Push Log
 
-- *Pending initial commit.*
+- `2e513dd` — `chore: establish phase 1 research structure` (pushed & verified on `origin/main`)
 
 ## Next Task
 
-Commit and push initial Phase 1 structure, then execute parallel research streams R1–R5.
+Commit and push Stream R5 deliverables, then import/validate R2–R4 and execute post-reset R1 GitHub live tests after `11:20:12Z`.
