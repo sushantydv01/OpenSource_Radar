@@ -18,6 +18,9 @@ dependencies = [
     "pydantic-settings>=2.7.0",
 ]
 
+[project.scripts]
+osr-ingest = "radar.ingest.cli:main"
+
 [dependency-groups]
 dev = [
     "mypy>=1.14.0",
