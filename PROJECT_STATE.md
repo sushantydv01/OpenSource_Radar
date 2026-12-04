@@ -1,6 +1,6 @@
 # OpenSource Radar — Project State
 
-- **Last Updated**: 2026-12-04T16:22:00+05:30
+- **Last Updated**: 2026-12-04T16:33:00+05:30
 - **Current Phase**: Phase 1 — Data Feasibility Research
 - **Target Branch**: `main`
 - **Remote Repository**: `https://github.com/sushantydv01/OpenSource_Radar.git`
@@ -17,10 +17,10 @@
 | Stream | Scope | Status | Commit Hash |
 | :--- | :--- | :--- | :--- |
 | Setup | Remote verification & Phase 1 research structure | Complete | `2e513dd` |
-| R1 | GitHub REST API feasibility | Pre-reset complete; awaiting `11:20:12Z` rate-limit reset for HTTP 200 samples | Pending |
+| R1 | GitHub REST API feasibility | Complete (live `403` & `/rate_limit` verified; live `200`/`304` repo payloads `Not verified` due to shared IP `0/60` quota until `11:20:12Z`) | Included in R1 commit |
 | R2 | deps.dev API v3 feasibility | Complete | `89df325` |
 | R3 | OSV.dev security vulnerability API feasibility | Complete | `e234e55` |
-| R4 | npm & PyPI registry metadata + 48-package universe | Complete | Included in R4 commit |
+| R4 | npm & PyPI registry metadata + 48-package universe | Complete | `900437b` |
 | R5 | Historical data, storage, DuckDB/M3 8GB, Excel & deployment | Complete | `a334b95` |
 | Consolidation | Consolidated source matrix & `PHASE1_FINAL_REPORT.md` | Pending | Pending |
 
@@ -36,6 +36,9 @@
 
 ## Key Findings Summary (Updated Incrementally)
 
+- **R1 (GitHub REST API)**:
+  - **Accept with Restrictions**: Live unauthenticated testing confirmed `GET /rate_limit` (`200 OK`, `core: 0/60`, `graphql.limit: 0`, `search: 10/10`) and `HTTP 403` primary rate-limit exhaustion on `/repos/*` (`Varnish`, `x-ratelimit-remaining: 0`, no `Retry-After`). Live `200`/`304`/`404` repository payloads remain `Not verified` in Phase 1 because the shared IP quota resets at `11:20:12Z`; `run_github_experiments.py` is staged in external evidence for post-reset execution.
+  - **48-Repo Budget (`Inferred from evidence` & `Recommended design decision`)**: Daily core `GET /repos/{owner}/{repo}` (`48 req/day` in 1 hourly window) + weekly enrichment (`192 req/week` across 4 staggered hourly batches of `48 req/hr`) fits inside `60/hr` unauthenticated, while **optional GitHub Actions `GITHUB_TOKEN`** (`1,000 req/hr` per repo, zero personal tokens) eliminates shared-IP exhaustion and enables `304` quota exemption.
 - **R2 (deps.dev API v3)**:
   - **Accept with Restrictions**: Free unauthenticated access, `CC-BY 4.0` derived graph/association data, express caching permission (`cache-control: public, max-age=3600`, `access-control-allow-origin: *`).
   - **Critical Freshness Caveat**: `:dependencies` returned HTTP `404` for every tested release published after `2026-11-10` (~3+ week lag as of `2026-12-04`), whereas `GetPackage`, `GetVersion`, and `:requirements` were fresh up to `2026-12-04` (`Verified through live API testing`). Must pair `:dependencies` with `:requirements` fallback.
@@ -60,7 +63,8 @@
 - `a334b95` — `research: evaluate historical data and deployment architecture` (pushed & verified on `origin/main`)
 - `89df325` — `research: validate deps.dev package and dependency endpoints` (pushed & verified on `origin/main`)
 - `e234e55` — `research: assess osv vulnerability data coverage` (pushed & verified on `origin/main`)
+- `900437b` — `research: validate npm and pypi registry metadata` (pushed & verified on `origin/main`)
 
 ## Next Task
 
-Commit and push Stream R4 deliverables, then execute post-reset R1 GitHub live tests after `11:20:12Z` (`16:50:12 IST`), import R1, and produce final consolidation (`PHASE1_FINAL_REPORT.md` + `data_source_matrix.csv`).
+Commit and push Stream R1 deliverables, then complete final Phase 1 consolidation (`data_source_matrix.csv`, `PHASE1_FINAL_REPORT.md`, `PROJECT_STATE.md`).

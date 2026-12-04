@@ -21,7 +21,17 @@
 
 ## 4. GitHub Findings
 
-*Pending Stream R1.*
+See [r1_github/r1_github_report.md](r1_github/r1_github_report.md) and [r1_github/github_endpoint_matrix.csv](r1_github/github_endpoint_matrix.csv).
+
+- **Live Unauthenticated Observations (`Verified through live API testing`)**:
+  - `GET /rate_limit` (`200 OK`, verified at `10:38:35Z`, `10:40:18Z`, and `11:02:49Z`) confirmed unauthenticated `core` = `60 req/hr` per IP (`0/60` remaining on this shared NAT IP until `2026-12-04T11:20:12Z`), `graphql.limit = 0` (completely disabled unauthenticated), and `search.limit = 10`.
+  - `GET /repos/facebook/react` and `/repos/sushantydv01/OpenSource_Radar` returned **`HTTP 403`** (`Varnish`, `x-ratelimit-remaining: 0`, no `Retry-After`) while exhausted. Live `HTTP 200`/`304`/`404` payloads for repository endpoints remain **`Not verified`** in this session due to the `0/60` IP quota (`run_github_experiments.py` is prepared in external evidence for immediate execution after `11:20:12Z`). All 48 target `github.com/{owner}/{repo}` URLs were separately verified reachable (`HTTP HEAD 200`, including `facebook/react` `301 -> react/react`) in Stream R4.
+- **Official Endpoint & Historical Constraints (`Verified through official documentation`)**:
+  - `GET /repos/{owner}/{repo}` already includes `topics[]`, `license.{key, name, spdx_id}`, `archived`, `stargazers_count`, `forks_count`, and `subscribers_count` — making separate `/topics` and `/license` calls redundant.
+  - `/stats/commit_activity` returns `202` on cold cache and fails with **`422` for repos `>= 10,000` commits**; `/contributors` maps only the first **500** author emails; `/stargazers` (`star+json`) caps at **~40,000 stars**; conditional **`304 Not Modified` is rate-limit-exempt only when authenticated with an `Authorization` header**.
+- **48-Repository Budget (`Inferred from evidence` & `Recommended design decision`)**:
+  - Unauthenticated local mode requires **48 req/day** (Tier 1 daily `/repos/{owner}/{repo}` in 1 hourly window) + **192 req/week** (Tier 2 `/languages`, `/releases`, `/contributors?per_page=10&anon=1`, `/commits?per_page=100&since=7d` across 4 hourly batches of `48 req/hr`) = `~538 req/week` (assuming `0%` unauth `304` quota savings).
+  - Running scheduled collection in **GitHub Actions with ephemeral `GITHUB_TOKEN`** (`1,000 req/hr` per repo, zero personal tokens) completes all 240 requests in a single run and avoids shared-IP exhaustion.
 
 ## 5. deps.dev Findings
 
