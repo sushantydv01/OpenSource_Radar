@@ -1,7 +1,7 @@
 # OpenSource Radar — Project State
 
-- **Last Updated**: 2026-12-04T17:33:00+05:30
-- **Current Phase**: Phase 3.0 Project Scaffold (**Complete — Verified Locally; Awaiting Phase 3.1 Authorization**)
+- **Last Updated**: 2026-12-04T18:35:00+05:30
+- **Current Phase**: Phase 3.1 Complete (Live GitHub Actions Smoke Verified; Proceeding to Phase 3.2)
 - **Target Branch**: `main`
 - **Remote Repository**: `https://github.com/sushantydv01/OpenSource_Radar.git`
 
@@ -64,9 +64,16 @@
   - `cd apps/web && npm test` — `2` test files, `4 passed` in `1.02s` (`1.584s` wall)
   - `NODE_OPTIONS="--max-old-space-size=1024" NEXT_PUBLIC_API_MODE=static npm run build` — passed in `11.325s` wall (`2.5s` compile, `10/10` static pages, all 7 routes in `apps/web/out/`, all files `< 25 MiB`)
 
+## Phase 3.1 Live GitHub Verification Status
+
+- **Workflow Run:** `GitHub Source Smoke Verification #1` — Run ID [`47338137356`](https://github.com/sushantydv01/OpenSource_Radar/actions/runs/47338137356) (**Succeeded**).
+- **Verified Live Endpoints (`GITHUB_TOKEN`):** `GET /rate_limit` (`200`, `remaining: 4,995`), 5 representative repositories (`react/react`, `vitejs/vite`, `colinhacks/zod`, `fastapi/fastapi`, `pydantic/pydantic` -> `200`), 2 conditional ETag requests (`vitejs/vite`, `fastapi/fastapi` -> `304`), and 1 negative probe (`404`).
+- **Sanitized Artifact & Fixtures:** `github-smoke-evidence` (`2,345` bytes) uploaded with zero token leakage; offline contract suite (`19` tests) separates `tests/fixtures/github/real/` and `tests/fixtures/github/synthetic/` via `tests/fixtures/manifest.json`.
+- **Report:** [`docs/research/phase-3/PHASE3_1_GITHUB_LIVE_VERIFICATION.md`](docs/research/phase-3/PHASE3_1_GITHUB_LIVE_VERIFICATION.md).
+
 ## Outstanding Risks & Unresolved Items
 
-1. GitHub REST live `200`/`304` repo responses remain `Not verified` from Phase 1 (`0/60` IP exhaustion) and require the first Phase 3 CI/post-reset Smoke Preflight Gate run.
+1. Phase 3.1 live-verified 5 representative GitHub repositories; full 48-repository ingestion coverage is verified in Phase 3.2.
 2. `deps.dev :dependencies` ~3+ week lag (`404` on recent releases) and `pypistats.org` 180-day window / third-party reliability require graceful degradation & explicit UI badges.
 3. Optional Cloudflare R2 setup vs. GitHub-Releases-only binary distribution to be confirmed at Phase 3 start.
 
@@ -90,7 +97,10 @@
 - `bc04a8e` — `docs: record phase 2 architecture decisions`
 - `c1c2381` — `docs: consolidate phase 2 architecture blueprint`
 - `cb97dff` — `docs: complete phase 2 reconciliation audit`
+- `2cb5ca6` — `chore: establish phase 3 project scaffold`
+- `795ac5a` — `test: add github smoke workflow and 48-package validator`
+- `d6111be` — `test: add sanitized github source contract fixtures`
 
 ## Next Task
 
-Await project owner review/authorization to begin **Phase 3.1** (live GitHub API verification, ingestion foundation, and Bronze/Silver/Gold pipelines).
+Execute **Phase 3.2**: Production Ingestion Engine & Raw/Bronze Data Pipeline.
