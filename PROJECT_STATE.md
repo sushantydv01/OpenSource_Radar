@@ -1,7 +1,7 @@
 # OpenSource Radar — Project State
 
-- **Last Updated**: 2026-12-04T16:33:00+05:30
-- **Current Phase**: Phase 1 — Data Feasibility Research
+- **Last Updated**: 2026-12-04T16:36:00+05:30
+- **Current Phase**: Phase 1 — Data Feasibility Research (**Complete — Awaiting Phase 2 Approval**)
 - **Target Branch**: `main`
 - **Remote Repository**: `https://github.com/sushantydv01/OpenSource_Radar.git`
 
@@ -17,45 +17,42 @@
 | Stream | Scope | Status | Commit Hash |
 | :--- | :--- | :--- | :--- |
 | Setup | Remote verification & Phase 1 research structure | Complete | `2e513dd` |
-| R1 | GitHub REST API feasibility | Complete (live `403` & `/rate_limit` verified; live `200`/`304` repo payloads `Not verified` due to shared IP `0/60` quota until `11:20:12Z`) | Included in R1 commit |
+| R1 | GitHub REST API feasibility | Complete (live `/rate_limit` `200` & `/repos/*` `403` verified; live `200`/`304` repo payloads `Not verified` due to shared IP `0/60` quota until `11:20:12Z`) | `9512867` |
 | R2 | deps.dev API v3 feasibility | Complete | `89df325` |
 | R3 | OSV.dev security vulnerability API feasibility | Complete | `e234e55` |
 | R4 | npm & PyPI registry metadata + 48-package universe | Complete | `900437b` |
 | R5 | Historical data, storage, DuckDB/M3 8GB, Excel & deployment | Complete | `a334b95` |
-| Consolidation | Consolidated source matrix & `PHASE1_FINAL_REPORT.md` | Pending | Pending |
+| Consolidation | Consolidated `data_source_matrix.csv` & `PHASE1_FINAL_REPORT.md` | Complete | Included in consolidation commit |
 
 ## Data Source Decisions
 
-- *Pending completion of Streams R1–R5.*
+### Accepted (with Restrictions)
+- **GitHub REST API (Core/Enrichment)** — `ACCEPT WITH RESTRICTIONS` (use `GITHUB_TOKEN` in Actions CI `1,000/hr` or staggered `48 req/hr` unauthenticated; skip `/topics` & `/license`; avoid `/stats/*` & `/stargazers`).
+- **deps.dev API v3** — `ACCEPT WITH RESTRICTIONS` (pair `:dependencies` with `:requirements` fallback due to `404` on post-`2026-11-10` releases; `CC-BY 4.0` attribution).
+- **OSV.dev API v1 (+ GCS Bulk Dumps)** — `ACCEPT WITH RESTRICTIONS` (deduplicate PyPI 2.00x `GHSA-*`/`PYSEC-*` inflation via `aliases`; recover missing `PYSEC-*` severity via sibling `GHSA-*`; per-source attribution).
+- **npm Registry & Downloads API (`registry.npmjs.org`, `api.npmjs.org`)** — `ACCEPT WITH RESTRICTIONS` (use `gzip` + `ETag` + `/{pkg}/latest`; avoid `install-v1+json` for metadata; query scoped downloads individually; 18-mo window).
+- **PyPI JSON & PEP 691 Simple API (`pypi.org`)** — `ACCEPT WITH RESTRICTIONS` (prefer PEP 691 `/simple/` over deprecated `releases`; use 3-tier license extraction cascade).
+- **pypistats.org Recent Downloads** — `ACCEPT WITH RESTRICTIONS` (180-day rolling window; third-party service over PyPI Linehaul).
+
+### Rejected
+- **GitHub GraphQL API** — `REJECT` (`graphql.limit = 0` unauthenticated).
+- **GitHub `/stats/commit_activity`, `/stats/contributors`, `/stargazers`** — `REJECT` (`202`/`422` `>= 10k` commits; `40k` star pagination cap).
+- **PyPI JSON `info.downloads`** — `REJECT` (hardcoded `-1` on 25/25 packages).
+
+## Validated Package Universe (48 Packages: 24 npm + 24 PyPI)
+
+- Replaced `npm:angular` -> `npm:@angular/core`, `npm:nestjs` -> `npm:@nestjs/core`, and `pypi:pytorch` -> `pypi:torch`.
+- Full validated inventory and verified GitHub `owner/repo` mappings recorded in [docs/research/phase-1/r4_package_registries/validated_package_universe.csv](docs/research/phase-1/r4_package_registries/validated_package_universe.csv) and [docs/research/phase-1/r4_package_registries/repository_mapping.csv](docs/research/phase-1/r4_package_registries/repository_mapping.csv).
 
 ## Outstanding Risks
 
-1. Unauthenticated GitHub REST API core quota (`60/hr` per IP) was observed already exhausted (`0/60` remaining until `2026-12-04T11:20:12Z` / `16:50:12 IST`).
-2. Local host Python is `3.14.3`; wheel compatibility for data/backend stack remains to be verified in R5.
-3. Hardware constraint: Apple M3 with 8 GB unified memory requires bounded, streaming ingestion and disciplined memory limits.
-
-## Key Findings Summary (Updated Incrementally)
-
-- **R1 (GitHub REST API)**:
-  - **Accept with Restrictions**: Live unauthenticated testing confirmed `GET /rate_limit` (`200 OK`, `core: 0/60`, `graphql.limit: 0`, `search: 10/10`) and `HTTP 403` primary rate-limit exhaustion on `/repos/*` (`Varnish`, `x-ratelimit-remaining: 0`, no `Retry-After`). Live `200`/`304`/`404` repository payloads remain `Not verified` in Phase 1 because the shared IP quota resets at `11:20:12Z`; `run_github_experiments.py` is staged in external evidence for post-reset execution.
-  - **48-Repo Budget (`Inferred from evidence` & `Recommended design decision`)**: Daily core `GET /repos/{owner}/{repo}` (`48 req/day` in 1 hourly window) + weekly enrichment (`192 req/week` across 4 staggered hourly batches of `48 req/hr`) fits inside `60/hr` unauthenticated, while **optional GitHub Actions `GITHUB_TOKEN`** (`1,000 req/hr` per repo, zero personal tokens) eliminates shared-IP exhaustion and enables `304` quota exemption.
-- **R2 (deps.dev API v3)**:
-  - **Accept with Restrictions**: Free unauthenticated access, `CC-BY 4.0` derived graph/association data, express caching permission (`cache-control: public, max-age=3600`, `access-control-allow-origin: *`).
-  - **Critical Freshness Caveat**: `:dependencies` returned HTTP `404` for every tested release published after `2026-11-10` (~3+ week lag as of `2026-12-04`), whereas `GetPackage`, `GetVersion`, and `:requirements` were fresh up to `2026-12-04` (`Verified through live API testing`). Must pair `:dependencies` with `:requirements` fallback.
-  - **URL & Resolution Semantics**: Scoped npm names require full percent-encoding (`%40nestjs%2Fcore`); `:dependencies` excludes npm `devDependencies`/`peerDependencies` and PyPI `extra ==` optional dependencies, and encodes bundled npm nodes with `>` paths.
-- **R3 (OSV.dev Security Data)**:
-  - **Accept with Restrictions**: Zero-auth, zero-rate-limit public API (`POST /v1/query`, `POST /v1/querybatch`, `GET /v1/vulns/{id}`) plus GCS bulk dumps (`gs://osv-vulnerabilities/{ECOSYSTEM}/all.zip` + `modified_id.csv`); per-source licensing (`CC-BY 4.0` GHSA/PYSEC/NVD, `Apache 2.0` `MAL-*`).
-  - **2.00x PyPI Duplication & Missing Severity Traps (`Verified through live API testing`)**: Package queries return both `GHSA-*` and `PYSEC-*` for the same CVE (`PyPI/django`: 324 raw -> 162 alias clusters); `39.2%` of `PyPI/django` raw records omit all severity fields (mostly `PYSEC-*`), recoverable via `aliases` sibling `GHSA-*` records.
-  - **Two-Dimension Exposure Model (`Recommended design decision`)**: Separate Version-Specific Active Exposure (alias-deduped, CVSS/severity resolved, `MAL-*` flagged, deterministic safe-upgrade version) from Package Historical Advisory Profile (context only, never a penalty score).
-- **R4 (npm & PyPI Registries + 48-Package Universe)**:
-  - **Accept with Restrictions**: `registry.npmjs.org`, `pypi.org`, `api.npmjs.org` (scoped packages fail bulk `HTTP 400`, query individually), and `pypistats.org` (`180-day` window; **PyPI JSON `downloads: -1` rejected**). Both registries support `Accept-Encoding: gzip` (`82–92%` reduction) and `ETag` / `304 Not Modified`.
-  - **npm `install-v1+json` Trap (`Verified through live API testing`)**: Strips `time`, `maintainers`, `repository`, `license`, `keywords`, and `readme` (`0/26`) while still reaching `24.61 MiB` (`next`). Use `GET /{pkg}/latest` (`1–16 KiB`) for daily checks + gzipped full packument with `ETag` when release history is needed.
-  - **Cohort Corrections (`Verified through live API testing` & `Recommended design decision`)**: Replaced 3 invalid/placeholder packages: `npm:angular` (EOL deprecated 1.8.3) -> `npm:@angular/core`; `npm:nestjs` (abandoned 2015 `0.0.1` placeholder) -> `npm:@nestjs/core`; `pypi:pytorch` (official placeholder `1.0.2`) -> `pypi:torch`. All **48 validated packages** (`24 npm + 24 PyPI`) verified `HTTP 200` with live-verified (`HEAD 200`) GitHub `owner/repo` mappings (handling `react` `facebook->react` move, `next` bare shorthand, `prisma` RC-as-latest & `prisma-cli`/`orm` redirect, and `tensorflow` `Download` URL extraction).
-- **R5 (Data Architecture, Hardware, Excel & Deployment)**:
-  - **Historical Data**: Native historical events exist in npm `time`, PyPI PEP 691/700 Simple JSON `upload-time` (legacy `/pypi/{pkg}/json` `releases` deprecated), `deps.dev` `publishedAt`, and `OSV.dev` `published`/`modified`. Downloads are windowed (`~18 months` npm, `180 days` `pypistats.org`). GitHub stars/forks/issues and composite risk scores cannot be backfilled and must be collected forward-only from `T0`.
-  - **DuckDB / 8 GB M3**: `DuckDB CLI v2.0.0` defaults to `6.3 GiB` RAM and `8` threads (`Verified through live API testing`); Phase 2+ must cap DuckDB at `memory_limit='1GB'`, `threads=4`, `preserve_insertion_order=false` locally (and `<= 256MB` in 512 MB containers). Recommend pinning Python `3.12`/`3.13` via `uv` even though core wheels resolve on `3.14.3`. Explicitly reject Spark, Kafka, and Kubernetes.
-  - **Excel (`openpyxl 3.1.5`)**: Does **not** evaluate formulas or create PivotTables/PivotCharts from scratch; use `INDEX`/`MATCH` + `SUMIFS`, explicit formula-driven Scenario Matrices, precomputed KPIs alongside live formula tabs, and LibreOffice headless recalculation validation in Ubuntu CI (`soffice` is absent locally).
-  - **Public Deployment**: Static-first architecture recommended (GitHub Actions scheduled ETL + anti-60-day-disable manifest commit -> Cloudflare Pages `< 25 MiB`/file + GitHub Releases/R2 for large Parquet/`.xlsx` downloads; Render/Railway 512 MB free containers optional only for dynamic filtering/exports).
+1. Unauthenticated GitHub IP rate-limit exhaustion (`0/60` observed until `11:20:12Z`); live `200`/`304` repo payloads remain unverified until post-reset run.
+2. `deps.dev` `:dependencies` ~3+ week lag (`404` on recent releases).
+3. 8 GB Apple M3 unified memory ceiling (`DuckDB v2.0.0` `6.3 GiB` default must be capped at `1GB`).
+4. OSV.dev 2.00x PyPI duplication and `31–39%` missing severity on `PYSEC-*` records.
+5. Free-tier backend 512 MB RAM & cold starts (mitigated by Static-First Cloudflare Pages + GitHub Actions CI).
+6. GitHub Actions 60-day schedule auto-disable (mitigated by manifest auto-commits).
+7. `openpyxl` unevaluated formula cache (`None` without Excel/LibreOffice recalculation).
 
 ## Commit & Push Log
 
@@ -64,7 +61,8 @@
 - `89df325` — `research: validate deps.dev package and dependency endpoints` (pushed & verified on `origin/main`)
 - `e234e55` — `research: assess osv vulnerability data coverage` (pushed & verified on `origin/main`)
 - `900437b` — `research: validate npm and pypi registry metadata` (pushed & verified on `origin/main`)
+- `9512867` — `research: document github rest api feasibility` (pushed & verified on `origin/main`)
 
 ## Next Task
 
-Commit and push Stream R1 deliverables, then complete final Phase 1 consolidation (`data_source_matrix.csv`, `PHASE1_FINAL_REPORT.md`, `PROJECT_STATE.md`).
+**Phase 1 Complete — STOPPED.** Awaiting project owner technical review and explicit approval before starting Phase 2 (Architecture Design & Scaffolding).
