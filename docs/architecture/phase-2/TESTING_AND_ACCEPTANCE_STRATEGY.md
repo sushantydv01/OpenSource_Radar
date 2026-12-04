@@ -76,7 +76,7 @@ Every Phase 3 implementation increment must satisfy a **13-layer verification py
      - Assert parser rejects `/stats/*` and `/graphql` endpoints at adapter registry level.
   2. **`deps.dev` v3 (`api.deps.dev/v3`):**
      - `get_package_npm_scoped.json` (`@nestjs/core`), `get_version_fastapi.json` (`attestations[]`, `relatedProjects[]`), `get_dependencies_jest_324nodes.json`, `get_dependencies_npm_bundled.json`, `get_dependencies_404_lag.json` (`fastapi@0.165.1` plain-text `404 dependencies not found`), `get_requirements_next.json`, `get_project_zod.json` (`scorecard.date` staleness vs missing scorecard on `fastapi`).
-     - Assert `404` on `:dependencies` emits `resolution_status = 'MISSING_LAG_FALLBACK_REQUIREMENTS'`, never `direct_dep_count = 0`.
+     - Assert `404` on `:dependencies` emits `graph_resolution_status = 'DECLARED_ONLY_FALLBACK'` (or `'RESOLVED_PRIOR_VERSION'`), never `direct_dep_count = 0`.
   3. **`OSV.dev` v1 (`api.osv.dev/v1`):**
      - `pypi_django_pkg.json` (`324` raw -> `162` clusters), `npm_axios_pkg.json` (`MAL-2026-2307` without `severity[]`), `vuln_GHSA-2gwj-7jmv-h26r.json` (dual `CVSS_V3`+`CVSS_V4`), `vuln_withdrawn_ALEA-2021_4152.json` (`withdrawn` set), `querybatch_pagination_page1.json`, `edge_400_lowercase_pypi.json`.
   4. **`npm` & `PyPI` + `pypistats.org`:**

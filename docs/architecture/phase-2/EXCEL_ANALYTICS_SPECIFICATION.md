@@ -159,7 +159,7 @@ Verified through official `openpyxl` documentation and Phase 1 feasibility testi
 | Col | Column Name | Source / Formula (Row 11 Example) | Format |
 |---|---|---|---|
 | `A`–`D` | `package_key`, `ecosystem_code`, `package_name`, `latest_version` | DuckDB Gold (1:1 aligned) | Text |
-| `E` | `resolution_status` | DuckDB Silver (`RESOLVED_200` \| `LAG_404_FALLBACK_PRIOR` \| `LAG_404_REQUIREMENTS_ONLY`) | Text |
+| `E` | `resolution_status` | DuckDB Gold (`RESOLVED_EXACT` \| `RESOLVED_PRIOR_VERSION` \| `DECLARED_ONLY_FALLBACK` \| `UNAVAILABLE`) | Text |
 | `F` | `direct_dep_count` | DuckDB Silver (`fact_dependency_graph_snapshot`) | `#,##0` |
 | `G` | `transitive_dep_count_d2` | DuckDB Silver (`fact_dependency_graph_snapshot`) | `#,##0` |
 | `H` | `amplification_ratio` | `=IFERROR(ROUND(G11/F11, 2), 0)` | `0.00` |
@@ -183,7 +183,7 @@ Verified through official `openpyxl` documentation and Phase 1 feasibility testi
 
 **Conditional Formatting (`Dependency Risk`):**
 - `U11:U58`: `"CRITICAL"` (`#FEE2E2`/`#991B1B`), `"HIGH"` (`#FFEDD5`/`#9A3412`), `"MEDIUM"` (`#FEF9C3`/`#854D0E`), `"LOW"` (`#DCFCE7`/`#166534`).
-- `E11:E58`: `CellIsRule(notEqual, '"RESOLVED_200"')` -> `#FEF3C7` fill (highlights `LAG_404_*` fallback explicitly).
+- `E11:E58`: `CellIsRule(notEqual, '"RESOLVED_EXACT"')` -> `#FEF3C7` fill (highlights `RESOLVED_PRIOR_VERSION` / `DECLARED_ONLY_FALLBACK` lag explicitly).
 - `K11:K58`: `CellIsRule(greaterThan, 0)` -> `#FDE68A` fill (flags `UNKNOWN` severity clusters).
 
 ---
@@ -305,7 +305,7 @@ Verified through official `openpyxl` documentation and Phase 1 feasibility testi
   - `H`: `osv_raw_vs_cluster_ratio` (`0.00x`, tracking `2.00x` PyPI deduplication)
   - `I`: `unknown_severity_clusters` (`=INDEX('Dependency Risk'!$K$11:$K$58, MATCH(A17, 'Dependency Risk'!$A$11:$A$58, 0))`)
   - `J`: `outlier_flag` (`PRERELEASE_TAGGED_LATEST`, `HIGH_RELEASE_BLOAT_OUTLIER`, `HIGH_YANK_OUTLIER`, `NORMAL`)
-  - `K`: `dq_overall_status` (`=IF(OR(D17="MISSING", F17=403, F17=-1), "FAIL", IF(OR(D17="STALE", G17<>"RESOLVED_200", I17>0, J17<>"NORMAL"), "WARN", "PASS"))`)
+  - `K`: `dq_overall_status` (`=IF(OR(D17="MISSING", F17=403, F17=-1), "FAIL", IF(OR(D17="STALE", G17<>"RESOLVED_EXACT", I17>0, J17<>"NORMAL"), "WARN", "PASS"))`)
 
 **Conditional Formatting (`Data Quality`):**
 - `K17:K64`: `"PASS"` (`#DCFCE7`/`#166534`), `"WARN"` (`#FEF9C3`/`#854D0E`), `"FAIL"` (`#FEE2E2`/`#991B1B`).
@@ -320,7 +320,7 @@ Verified through official `openpyxl` documentation and Phase 1 feasibility testi
   - `D6` (`Portfolio Avg Health`): `=ROUND('Ecosystem Health'!D7, 2)`
   - `F6` (`Active Latest Vuln Clusters`): `=SUM('Dependency Risk'!I11:I58)`
   - `H6` (`High/Critical Risk Pkgs`): `=COUNTIFS('Dependency Risk'!U11:U58,"HIGH")+COUNTIFS('Dependency Risk'!U11:U58,"CRITICAL")`
-  - `J6` (`deps.dev 404 Lag Pkgs`): `=COUNTIFS('Dependency Risk'!E11:E58,"<>RESOLVED_200")`
+  - `J6` (`deps.dev 404 Lag Pkgs`): `=COUNTIFS('Dependency Risk'!E11:E58,"<>RESOLVED_EXACT")`
   - `L6` (`DQ Pass + Warn Rate %`): `=ROUND((COUNTIFS('Data Quality'!K17:K64,"PASS")+COUNTIFS('Data Quality'!K17:K64,"WARN"))/COUNTA('Data Quality'!K17:K64), 4)`
 - **Normalized Ecosystem Comparison (`A10:H13`):** Pulls directly from `'Ecosystem Health'!A4:H7` and `'Dependency Risk'!A4:G9` (Median Health, Avg Health, High/Critical Risk Count, Monorepo Count, Download Window Caveat `"18 months (npm) vs 180 days (pypistats)"`).
 - **Top-5 Healthiest Packages (`A16:F21`)** via tie-broken `unique_health_rank` (`'Ecosystem Health'!X11:X58`):

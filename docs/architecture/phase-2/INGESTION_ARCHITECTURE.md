@@ -100,7 +100,7 @@ All ingestion jobs emit immutable raw payloads (`.json.gz`) plus a mandatory 6-c
      - `GET /v3/systems/{SYS}/packages/{encoded_name}/versions/{encoded_ver}:requirements` -> populates `fact_dependency_declaration`.
      - `GET /v3/systems/{SYS}/packages/{encoded_name}/versions/{encoded_ver}:dependencies` -> populates `fact_resolved_dependency_edge` & `fact_dependency_graph_snapshot`.
      - **Verified `~3+ Week` `:dependencies` Lag Handling:** If `:dependencies` returns `HTTP 404` (`dependencies not found`) for a recently published version (verified boundary in Phase 1: releases after `2026-11-10` returned `404` on `2026-12-04`), **do not** record `0` dependencies and **do not** substitute `:requirements` into `fact_resolved_dependency_edge`:
-       - Set `dependency_resolution_status = 'REQUIREMENTS_FALLBACK'` (if no prior resolved version exists) or `'PRIOR_VERSION_CARRY'` (if a prior version in `GetPackage.versions[]`, e.g., `fastapi@0.162.4`, returns `:dependencies == 200`).
+       - Set `graph_resolution_status = 'DECLARED_ONLY_FALLBACK'` (if no prior resolved version exists) or `'RESOLVED_PRIOR_VERSION'` (if a prior version in `GetPackage.versions[]`, e.g., `fastapi@0.162.4`, returns `:dependencies == 200`).
        - Record `resolved_for_version` alongside `target_version` so UI/Excel explicitly labels the lag.
        - Add the pending `(system, name, version)` to `pending_deps_dev_resolution` queue so daily runs re-check it until resolved.
   4. **Bounded Transitive Node Hydration (`depth <= 2`, `<= 2,500` nodes/root):**

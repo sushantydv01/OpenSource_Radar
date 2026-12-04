@@ -33,7 +33,7 @@ See [SYSTEM_ARCHITECTURE.md](SYSTEM_ARCHITECTURE.md).
 
 See [CANONICAL_DATA_MODEL.md](CANONICAL_DATA_MODEL.md).
 
-- **23 Canonical Tables:**
+- **23 Canonical Tables (18 Core Tables covering 17 conceptual entities + `fact_package_snapshot`, plus 5 Gold Analytical Marts):**
   - **10 Dimensions:** `dim_ecosystem`, `dim_package`, `dim_technology_category`, `dim_benchmark_group`, `dim_repository`, `dim_vulnerability`, `dim_data_source`, `dim_ingestion_run`, `dim_selection_scenario`, `dim_selection_criteria`.
   - **6 Event, Graph, Bridge & Audit Facts:** `fact_package_release`, `fact_dependency_declaration`, `fact_resolved_dependency_edge`, `fact_dependency_graph_snapshot`, `bridge_package_advisory`, `fact_data_quality_result`.
   - **7 Snapshot & Gold Analytical Marts:** `fact_repository_snapshot`, `fact_package_snapshot`, `fact_adoption_metrics_daily`, `fact_ecosystem_health_snapshot`, `fact_dependency_risk_snapshot`, `fact_benchmark_ranking_snapshot`, `fact_selection_evaluation`.

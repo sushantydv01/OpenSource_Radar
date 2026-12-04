@@ -43,7 +43,7 @@ All SQL queries in Section 3 bind strictly to the **23 canonical Silver and Gold
 
 | Layer | Canonical Table | Grain (1 Row Per) | Key Columns Used in Analytics |
 |---|---|---|---|
-| Dim | `dim_ecosystem` | `ecosystem_key` | `ecosystem_code` (`npm` \| `pypi`), `osv_ecosystem_name` (`npm` \| `PyPI`), `download_history_window_days` (`540` \| `180`), `download_source_name` |
+| Dim | `dim_ecosystem` | `ecosystem_key` | `ecosystem_code` (`npm` \| `pypi`), `osv_ecosystem_name` (`npm` \| `PyPI`), `download_history_window_days` (`548` \| `180`), `download_source_name` |
 | Dim | `dim_package` | `package_key` | `ecosystem_code`, `package_name`, `canonical_name`, `category_key`, `benchmark_group_key`, `repo_key`, `cohort_status`, `replaced_by_package_name`, `is_active_cohort`, `monorepo_directory`, `license_normalized`, `license_source`, `first_published_at_utc` |
 | Dim | `dim_technology_category` | `category_key` | `category_name`, `domain_group` |
 | Dim | `dim_benchmark_group` | `benchmark_group_key` | `benchmark_group_name`, `comparison_scope` (`INTRA_ECOSYSTEM` \| `CROSS_ECOSYSTEM`), `primary_category_key` |
@@ -56,7 +56,7 @@ All SQL queries in Section 3 bind strictly to the **23 canonical Silver and Gold
 | Silver | `fact_package_release` | `(package_key, version)` | `ecosystem_code`, `version`, `published_at_utc`, `days_since_prev_release`, `is_prerelease`, `is_rc_tagged_latest`, `is_yanked`, `yanked_reason`, `is_deprecated`, `artifact_count`, `run_id` |
 | Silver | `fact_dependency_declaration` | `(package_key, version, declared_dep_name, scope, snapshot_date)` | `version_constraint`, `dependency_scope` (`runtime` \| `optional` \| `peer` \| `dev` \| `extra`), `environment_marker`, `source_endpoint`, `snapshot_date`, `run_id` |
 | Silver | `fact_resolved_dependency_edge` | `(root_package_key, root_version, parent_package_name, child_package_name, snapshot_date)` | `parent_version`, `child_version`, `child_ecosystem_code`, `depth` (`1` \| `2`), `relation_type` (`DIRECT` \| `INDIRECT`), `is_bundled`, `is_optional`, `snapshot_date`, `run_id` |
-| Silver | `fact_dependency_graph_snapshot` | `(package_key, target_version, snapshot_date)` | `resolution_status` (`RESOLVED_200` \| `LAG_404_FALLBACK_PRIOR` \| `LAG_404_REQUIREMENTS_ONLY` \| `MISSING`), `deps_dev_http_status`, `direct_dep_count`, `transitive_dep_count_d2`, `unique_nodes_count`, `unique_edges_count`, `was_truncated_at_2500`, `prior_resolved_version`, `days_since_version_published` |
+| Silver | `fact_dependency_graph_snapshot` | `(package_key, target_version, snapshot_date)` | `resolution_status` (`RESOLVED_EXACT` \| `RESOLVED_PRIOR_VERSION` \| `DECLARED_ONLY_FALLBACK` \| `UNAVAILABLE`), `deps_dev_http_status`, `direct_dep_count`, `transitive_dep_count_d2`, `unique_nodes_count`, `unique_edges_count`, `was_truncated_at_2500`, `prior_resolved_version`, `days_since_version_published` |
 | Silver | `bridge_package_advisory` | `(package_key, affected_version, vuln_key, snapshot_date)` | `is_latest_version`, `vuln_id`, `alias_cluster_id`, `ecosystem_code`, `version_match_method`, `fixed_version`, `has_fix_available`, `is_active_unwithdrawn`, `advisory_published_at_utc`, `snapshot_date` |
 | Silver | `fact_data_quality_result` | `dq_result_key` | `run_id`, `snapshot_date`, `package_key`, `data_source_key`, `check_name`, `check_category`, `severity`, `status` (`PASS` \| `WARN` \| `FAIL`), `observed_value`, `expected_threshold`, `detail_note` |
 | Gold | `fact_repository_snapshot` | `(repo_key, snapshot_date)` | `http_status`, `is_carried_forward`, `stars_count`, `forks_count`, `open_issues_count`, `watchers_count`, `pushed_at_utc`, `days_since_last_push`, `commits_last_7d`, `releases_last_90d`, `top_contributor_commit_share`, `top3_contributors_commit_share`, `active_contributors_sampled_10`, `openssf_scorecard_overall`, `scorecard_age_days`, `is_archived`, `monorepo_shared_flag` |
@@ -1036,7 +1036,7 @@ ORDER BY ABS(COALESCE(dc.declared_runtime, 0) + COALESCE(dc.declared_extra_or_op
 ```
 
 #### `Q27` — `deps.dev` `:dependencies` 404 Freshness Lag Impact Tracker
-- **Business Question:** Which packages' latest releases triggered `HTTP 404` on `deps.dev :dependencies` due to the ~3+ week resolution lag, and which fallback strategy (`LAG_404_FALLBACK_PRIOR` vs `LAG_404_REQUIREMENTS_ONLY`) was applied?
+- **Business Question:** Which packages' latest releases triggered `HTTP 404` on `deps.dev :dependencies` due to the ~3+ week resolution lag, and which fallback strategy (`RESOLVED_PRIOR_VERSION` vs `DECLARED_ONLY_FALLBACK`) was applied?
 - **Tables Required:** `fact_dependency_graph_snapshot`, `dim_package`, `fact_package_snapshot`
 - **Key SQL Constructs:** `FILTER`, `CASE`, lag-day distribution.
 - **Output Columns:** `ecosystem_code`, `package_name`, `latest_version`, `days_since_version_published`, `deps_dev_http_status`, `resolution_status`, `prior_resolved_version`, `direct_dep_count`
@@ -1060,7 +1060,7 @@ SELECT
 FROM latest_graph lg
 JOIN dim_package p ON lg.package_key = p.package_key
 WHERE p.is_active_cohort = TRUE
-  AND (lg.resolution_status <> 'RESOLVED_200' OR lg.deps_dev_http_status = 404)
+  AND (lg.resolution_status <> 'RESOLVED_EXACT' OR lg.deps_dev_http_status = 404)
 ORDER BY lg.days_since_version_published ASC NULLS LAST;
 ```
 
@@ -1121,7 +1121,7 @@ WITH dep_hist AS (
         LAG(direct_dep_count) OVER (PARTITION BY package_key ORDER BY snapshot_date) AS prev_direct,
         LAG(transitive_dep_count_d2) OVER (PARTITION BY package_key ORDER BY snapshot_date) AS prev_trans
     FROM fact_dependency_graph_snapshot
-    WHERE resolution_status = 'RESOLVED_200'
+    WHERE resolution_status = 'RESOLVED_EXACT'
 )
 SELECT
     p.ecosystem_code,
@@ -1704,7 +1704,7 @@ Track missingness explicitly by cause rather than filling with `0`:
 |---|---|---|
 | **GitHub Repo Live Payloads** | `0%` expected under CI `GITHUB_TOKEN`; up to `100%` if run locally during `0/60` IP exhaustion (`Not verified` in Phase 1). | Tag `http_status = 403/429`; carry forward last valid snapshot (`is_carried_forward = TRUE`) up to 7 days before marking `STALE`. |
 | **OpenSSF Scorecard (`openssf_scorecard_overall`)** | Missing or `> 100` days stale on a subset of repos via `deps.dev /v3/projects/{id}`. | Store `NULL` + `scorecard_age_days`; redistribute Scorecard sub-weight proportionally across observed maintenance signals (never impute `0`). |
-| **deps.dev `:dependencies` (`HTTP 404`)** | `100%` `404` for releases published within the ~3+ week lag window (verified post-`2026-11-10`). | Flag `LAG_404_FALLBACK_PRIOR` or `LAG_404_REQUIREMENTS_ONLY`; never coerce `404` to `0` dependencies. |
+| **deps.dev `:dependencies` (`HTTP 404`)** | `100%` `404` for releases published within the ~3+ week lag window (verified post-`2026-11-10`). | Flag `RESOLVED_PRIOR_VERSION` or `DECLARED_ONLY_FALLBACK`; never coerce `404` to `0` dependencies. |
 | **PyPI `info.license`** | `NULL` on `15/24` PEP 639 packages (`info.license_expression` populated instead); classifier-only on `seaborn`; full license text on `scipy`, `polars`, `matplotlib`, `jupyterlab`. | Deterministic 4-tier normalizer (`license_expression -> short license string -> Trove classifier -> unknown`). |
 | **OSV `cvss_v3_score` / `severity`** | `31.3%–39.2%` missing on raw `PYSEC-*` records (`requests`, `django`). | Recover via `alias_cluster_id` sibling `GHSA-*`; remaining unrecovered clusters retain `severity_bucket = 'UNKNOWN'` (never `0` risk). |
 | **PyPI Downloads `info.downloads`** | `100%` hardcoded `-1` in PyPI JSON API. | Strictly **rejected**; sourced exclusively from `pypistats.org` (`180d` max window). |
@@ -1720,7 +1720,7 @@ Track missingness explicitly by cause rather than filling with `0`:
 - **Architectural Consequence:** Never compute z-scores or min-max scaling on raw downloads/stars/releases; use **within-ecosystem `PERCENT_RANK()`** or **$\log_{10}(x+1)$** for scoring and scatter visualizations.
 
 ### 4.5 Time-Series Decomposition & Seasonality Caveats
-- **Window Asymmetry (`180d` vs. `18mo`):** Any cross-ecosystem trend analysis **must** clip npm (`540d`) to the exact `180d` overlap window of `pypistats.org`. The `18mo` analysis (`Q16`) is strictly labeled **npm-only**.
+- **Window Asymmetry (`180d` vs. `18mo`):** Any cross-ecosystem trend analysis **must** clip npm (`548d`) to the exact `180d` overlap window of `pypistats.org`. The `18mo` analysis (`Q16`) is strictly labeled **npm-only**.
 - **Weekly CI/CD Periodicity:** Both npm and PyPI daily downloads exhibit strong 7-day seasonality (Monday–Friday CI build traffic vs. 30%–50% weekend dips). Use **7-day rolling averages (`ma_7d`)** and **28-day / 30-day rolling sums** (`Q11`, `Q12`) rather than day-over-day diffs, and verify weekday vs. weekend ratios in EDA.
 - **No Pre-`T0` Time-Series Decomposition on Category 3:** Stars, open issues, and composite risk scores begin strictly at `T0`. Seasonality/trend decomposition on these metrics activates only after `>= 30`–`90` snapshots.
 

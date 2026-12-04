@@ -21,9 +21,9 @@ This document defines the canonical dimensional, transactional, snapshot, and an
 
 ---
 
-## 2. Canonical Entity-to-Table Mapping (17 Core Entities + 5 Gold Marts)
+## 2. Canonical Entity-to-Table Mapping (18 Core Tables Covering 17 Entities + 5 Gold Marts = 23 Tables)
 
-All 17 required conceptual entities map 1-to-1 to canonical Silver/Gold warehouse tables, feeding 5 Gold analytical marts:
+All 17 required conceptual entities map cleanly into **18 core Silver/Gold tables** (17 conceptual entities plus `fact_package_snapshot` for daily platform registry state), feeding **5 Gold analytical marts** (**23 unique canonical tables** total: `10` dimensions, `1` bridge, `12` facts):
 
 | # | Conceptual Entity | Canonical Table Name | Layer | Table Class | Grain (1 Row Per) |
 |---|---|---|---|---|---|

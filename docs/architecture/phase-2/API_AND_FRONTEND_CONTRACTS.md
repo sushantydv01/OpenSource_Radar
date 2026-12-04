@@ -19,7 +19,7 @@
    - **Category 4 (Derived Historical Metrics):** Versioned analytical metrics (`scoring_model_version`) computed deterministically in Silver/Gold layers.
 5. **Known Upstream Caveats Explicitly Surfaced in Contracts:**
    - **GitHub REST API Caveat:** Live `HTTP 200/304` repo endpoint payloads were `Not verified` during Phase 1 due to shared-IP `0/60` exhaustion (`HTTP 403` observed). GraphQL, `/stats/*`, and `/stargazers` are **rejected**. `10/24` npm packages live in monorepos (`monorepo_directory` populated) and must carry an explicit `is_monorepo_shared` badge so repo-level stars/commits are not misattributed to a single sub-package.
-   - **`deps.dev` `:dependencies` Lag (~3+ Weeks):** Releases published after `deps.dev`'s latest resolved build return `HTTP 404` on `:dependencies`. Contracts must surface `graph_resolution_status` (`RESOLVED` | `FALLBACK_REQUIREMENTS` | `CARRIED_FORWARD_PRIOR_VERSION` | `UNAVAILABLE`) and **never** treat `404` as `0` dependencies.
+   - **`deps.dev` `:dependencies` Lag (~3+ Weeks):** Releases published after `deps.dev`'s latest resolved build return `HTTP 404` on `:dependencies`. Contracts must surface `graph_resolution_status` (`RESOLVED_EXACT` | `RESOLVED_PRIOR_VERSION` | `DECLARED_ONLY_FALLBACK` | `UNAVAILABLE`) and **never** treat `404` as `0` dependencies.
    - **OSV.dev Alias Clustering & Missing Severity:** Advisories are deduplicated by `aliases` connected components (preventing `2.00x` PyPI `GHSA-*`/`PYSEC-*` inflation). Missing CVSS/severity after alias-cluster merge **must** remain `severity_bucket = "UNKNOWN"` and `cvss_score = null`—never coerced to `0` risk.
 6. **Hardware & Runtime Bounds:** Local analytics and CI exporters execute under Python `3.12`/`3.13` (`uv`), DuckDB `memory_limit='1GB'`, `threads=4`, `preserve_insertion_order=false` (or `memory_limit='192MB'`, `threads=1`, single Uvicorn worker if containerized in a 512 MB cloud tier), and Node `NODE_OPTIONS="--max-old-space-size=1024"`.
 
@@ -182,9 +182,9 @@ Below is the complete catalog of endpoints, Pydantic v2 / TypeScript equivalents
 export type EcosystemId = "npm" | "pypi";
 export type SeverityBucket = "CRITICAL" | "HIGH" | "MEDIUM" | "LOW" | "UNKNOWN";
 export type GraphResolutionStatus =
-  | "RESOLVED"
-  | "FALLBACK_REQUIREMENTS"
-  | "CARRIED_FORWARD_PRIOR_VERSION"
+  | "RESOLVED_EXACT"
+  | "RESOLVED_PRIOR_VERSION"
+  | "DECLARED_ONLY_FALLBACK"
   | "UNAVAILABLE";
 export type RiskTier = "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
 
@@ -201,7 +201,7 @@ export interface PackageSummary {
   license_spdx: string | null;
   license_source: string;
   downloads_30d: number | null;
-  downloads_window_days: 180 | 547;   // 180d pypistats.org vs ~18mo (547d) api.npmjs.org
+  downloads_window_days: 180 | 548;   // 180d pypistats.org vs ~18mo (548d) api.npmjs.org
   downloads_source: string;
   repo_full_name: string;             // e.g., "nestjs/nest"
   is_monorepo_shared: boolean;
@@ -235,9 +235,9 @@ T = TypeVar("T")
 EcosystemId = Literal["npm", "pypi"]
 SeverityBucket = Literal["CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN"]
 GraphResolutionStatus = Literal[
-    "RESOLVED",
-    "FALLBACK_REQUIREMENTS",
-    "CARRIED_FORWARD_PRIOR_VERSION",
+    "RESOLVED_EXACT",
+    "RESOLVED_PRIOR_VERSION",
+    "DECLARED_ONLY_FALLBACK",
     "UNAVAILABLE",
 ]
 RiskTier = Literal["LOW", "MEDIUM", "HIGH", "CRITICAL"]
@@ -297,7 +297,7 @@ class PackageSummary(BaseModel):
     license_spdx: Optional[str]
     license_source: str
     downloads_30d: Optional[int]
-    downloads_window_days: Literal[180, 547]
+    downloads_window_days: Literal[180, 548]
     downloads_source: str
     repo_full_name: str
     is_monorepo_shared: bool
@@ -365,7 +365,7 @@ class PackageSummary(BaseModel):
 - **Query Params (FastAPI; sliced client-side in Static mode):** `window=30d|90d|180d|18m|all` (default `all`).
 - **Gold Tables:** `fact_adoption_metrics_daily`, `fact_package_release`, `fact_repository_snapshot`, `fact_package_snapshot`.
 - **Response `data`:**
-  - `category_1_downloads`: `{ source, max_window_days: 180 | 547, includes_ci_mirror_traffic: true, series: Array<{ date: string, downloads: number }> }`
+  - `category_1_downloads`: `{ source, max_window_days: 180 | 548, includes_ci_mirror_traffic: true, series: Array<{ date: string, downloads: number }> }`
   - `category_1_release_timeline`: `Array<{ month: string, release_count: number, prerelease_count: number }>`
   - `category_3_forward_snapshots`: `{ t0_baseline_date: string, note: "Forward-only snapshots from T0; pre-T0 values are intentionally omitted.", series: Array<{ snapshot_date: string, stars_count: number | null, forks_count: number | null, open_issues_count: number | null, composite_health_score: number, composite_risk_score: number, active_vuln_count: number, carried_forward: boolean }> }`.
 
@@ -453,7 +453,7 @@ Every page also renders a collapsible **Source Attribution Footer** showing `CC-
   3. **PyPI 30d Downloads:** Sum across 24 PyPI packages (`pypistats.org`, `180d` source window — explicitly never summed silently with npm in a single unlabelled number).
   4. **Active Advisory Exposure (Dimension A):** Count of packages with `active_vuln_count > 0` + total alias-clustered active CVEs + count of `UNKNOWN` severity clusters.
   5. **Median Composite Health Score:** `0–100` across 48 packages (`fact_package_snapshot`).
-  6. **Data Pipeline Alerts:** Count of packages hitting `deps.dev :dependencies` lag (`FALLBACK_REQUIREMENTS`) or `RC`/`prerelease` latest tags.
+  6. **Data Pipeline Alerts:** Count of packages hitting `deps.dev :dependencies` lag (`DECLARED_ONLY_FALLBACK` / `RESOLVED_PRIOR_VERSION`) or `RC`/`prerelease` latest tags.
 - **Visualizations:**
   1. **Health vs. Risk Quadrant Scatter Plot:** X = `composite_health_score` (`0–100`), Y = `composite_risk_score` (`0–100`), color = `ecosystem` (`npm` vs `pypi`), point size = log(`downloads_30d`), tooltip notes monorepo status.
   2. **Category Matrix Horizontal Bar Chart:** Average health & active vulnerability counts grouped by `dim_technology_category`.
@@ -517,7 +517,7 @@ Every page also renders a collapsible **Source Attribution Footer** showing `CC-
 - **Visualizations:**
   1. **Grouped Comparison Bar / Box Summary:** Health score buckets (`0-25`, `25-50`, `50-75`, `75-100`) for npm vs PyPI.
   2. **License SPDX Distribution Treemap / Stacked Bar:** Shows `MIT`, `BSD-3-Clause`, `Apache-2.0`, compound PEP 639 expressions (`numpy`, `torch`), and fallback classifier licenses (`scipy`, `seaborn`).
-  3. **Download Distribution Comparison (Log-Scale Dot/Percentile Plot):** `p50` and `p90` plotted in separate side-by-side facets with explicit `547d` (npm) vs `180d` (PyPI) subtitles.
+  3. **Download Distribution Comparison (Log-Scale Dot/Percentile Plot):** `p50` and `p90` plotted in separate side-by-side facets with explicit `548d` (npm) vs `180d` (PyPI) subtitles.
   4. **Prerelease & Yank Hygiene Table:** Highlights packages with `RC` tagged as `latest` (`prisma@8.0.0-rc.40`) or elevated historical yank counts (`polars`).
 - **Filters:** Ecosystem focus (`Compare Both` | `npm only` | `pypi only`), Technology Category filter.
 - **Interactions:** Clicking any license segment or hygiene row filters the underlying package drill-down drawer or navigates to `/repositories`.
@@ -537,7 +537,7 @@ Every page also renders a collapsible **Source Attribution Footer** showing `CC-
   - Gold Tables: `fact_dependency_graph_snapshot`, `fact_resolved_dependency_edge`, `fact_dependency_declaration`, `bridge_package_advisory`, `dim_vulnerability`, `fact_dependency_risk_snapshot`.
 - **KPIs:**
   1. **Direct vs. Transitive (Depth `<= 2`) Edge Counts** (`fact_dependency_graph_snapshot`).
-  2. **Graph Resolution Coverage:** Count of `RESOLVED` vs `FALLBACK_REQUIREMENTS` vs `CARRIED_FORWARD_PRIOR_VERSION` (tracking `deps.dev` ~3+ week lag).
+  2. **Graph Resolution Coverage:** Count of `RESOLVED_EXACT` vs `DECLARED_ONLY_FALLBACK` vs `RESOLVED_PRIOR_VERSION` (tracking `deps.dev` ~3+ week lag).
   3. **Active Dimension A Advisory Clusters:** Deduplicated via `aliases` connected components (never raw unclustered counts).
   4. **Unknown Severity Clusters:** Count of active clusters where `severity_bucket == "UNKNOWN"` (explicitly separated; never scored as `0`).
   5. **Malicious Package (`MAL-*`) Alerts:** Count (`0` expected in clean universe, critical alert if `> 0`).
@@ -549,9 +549,9 @@ Every page also renders a collapsible **Source Attribution Footer** showing `CC-
 - **Interactions:** Clicking a graph node highlights its path to root and filters the advisory ledger; toggling depth `1` vs `2` updates node/edge counts; clicking `fixed_version` highlights upgrade path.
 - **Empty State:**
   - Zero active advisories (e.g., `zod@4.6.7`, `lodash@4.18.1`): *"0 active Dimension A vulnerabilities detected on `{package_name}@{evaluated_version}`"* plus Dimension B historical summary if historical clusters exist.
-  - Zero dependencies (e.g., `ruff`, `zod`): *"0 declared or resolved runtime dependencies (standalone package)"*—only shown when `graph_resolution_status == "RESOLVED"`. If `graph_resolution_status != "RESOLVED"`, display explicit `:dependencies` lag notice and render declared `:requirements` instead.
+  - Zero dependencies (e.g., `ruff`, `zod`): *"0 declared or resolved runtime dependencies (standalone package)"*—only shown when `graph_resolution_status == "RESOLVED_EXACT"`. If `graph_resolution_status != "RESOLVED_EXACT"`, display explicit `:dependencies` lag notice and render declared `:requirements` instead.
 - **Loading State:** Graph canvas skeleton + advisory table skeleton.
-- **Error State:** Explicit error state with `request_id` and retry; if `:dependencies` graph is `UNAVAILABLE` upstream, degrades gracefully to `FALLBACK_REQUIREMENTS` view with `PARTIAL` badge rather than failing the page.
+- **Error State:** Explicit error state with `request_id` and retry; if `:dependencies` graph is `UNAVAILABLE` upstream, degrades gracefully to `DECLARED_ONLY_FALLBACK` view with `PARTIAL` badge rather than failing the page.
 - **Source Attribution:** `deps.dev` API v3 (`CC-BY 4.0`), `OSV.dev` API v1 (`CC-BY 4.0` for GHSA/PYSEC/NVD; `Apache 2.0` for OpenSSF `MAL-*`), npm/PyPI manifests.
 - **Data Freshness Display:** Explicit `deps_dev_lag_days` indicator, evaluated version vs `latest_version` comparison banner when carried forward, and OSV sync timestamp.
 
