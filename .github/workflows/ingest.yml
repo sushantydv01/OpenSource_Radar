@@ -1,0 +1,95 @@
+name: OpenSource Radar Ingestion
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Execution mode (defaults to dry_run)"
+        required: true
+        default: "dry_run"
+        type: choice
+        options:
+          - "dry_run"
+          - "limited"
+          - "full"
+      sources:
+        description: "Comma-separated sources"
+        required: false
+        default: "github,npm,pypi,deps_dev,osv"
+        type: string
+      packages:
+        description: "Optional comma-separated package subset"
+        required: false
+        default: ""
+        type: string
+      limited_count:
+        description: "Number of packages when mode=limited"
+        required: false
+        default: "5"
+        type: string
+
+  # Proposed daily schedule (left disabled pending manual full-run acceptance review):
+  # schedule:
+  #   - cron: "0 4 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: radar-ingest-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    name: Controlled Ingestion (${{ inputs.mode }})
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.12 and sync dependencies
+        run: uv sync --frozen --python 3.12
+
+      - name: Run offline unit & source-contract tests
+        run: uv run pytest -v
+
+      - name: Execute ingestion (${{ inputs.mode }})
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ARGS="--mode ${{ inputs.mode }} --sources ${{ inputs.sources }} --limited-count ${{ inputs.limited_count }}"
+          if [ -n "${{ inputs.packages }}" ]; then
+            ARGS="${ARGS} --packages ${{ inputs.packages }}"
+          fi
+          uv run osr-ingest run ${ARGS} | tee artifacts_ingest_summary.json
+
+      - name: Validate manifest checksums (non-dry-run)
+        if: inputs.mode != 'dry_run'
+        run: |
+          RUN_ID=$(python3 -c 'import json; print(json.load(open("artifacts_ingest_summary.json"))["run_id"])')
+          uv run osr-ingest validate --run-id "${RUN_ID}"
+
+      - name: Publish workflow step summary
+        if: always()
+        run: |
+          if [ -f artifacts_ingest_summary.json ]; then
+            echo "### Ingestion Run Summary" >> "$GITHUB_STEP_SUMMARY"
+            echo '```json' >> "$GITHUB_STEP_SUMMARY"
+            cat artifacts_ingest_summary.json >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload sanitized manifest & summary artifact
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ingestion-run-evidence
+          path: |
+            artifacts_ingest_summary.json
+            data/manifests/
+          retention-days: 14
