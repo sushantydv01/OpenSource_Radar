@@ -25,7 +25,19 @@
 
 ## 5. deps.dev Findings
 
-*Pending Stream R2.*
+See [r2_deps_dev/r2_deps_dev_report.md](r2_deps_dev/r2_deps_dev_report.md) and [r2_deps_dev/deps_dev_endpoint_matrix.csv](r2_deps_dev/deps_dev_endpoint_matrix.csv).
+
+- **Verified Endpoints & URL Rules (`Verified through official documentation` / `Verified through live API testing`)**:
+  - `v3` REST uses colon-suffixed custom methods (`:requirements`, `:dependencies`, `:packageversions`), requires strict percent-encoding for scoped npm packages (`%40nestjs%2Fcore`; unencoded slashes return router `404`), and canonicalizes PyPI names per PEP 503 (`Scikit_Learn` -> `scikit-learn`).
+- **Critical `:dependencies` Freshness Lag (`Verified through live API testing`)**:
+  - `GetPackage`, `GetVersion`, and `:requirements` returned `200` for brand-new releases through `2026-12-04`, whereas `:dependencies` returned **`404 dependencies not found`** for every tested release published after `2026-11-10` (e.g., `fastapi@0.162.4` [2026-11-10] -> `200`; `0.162.5` [2026-11-11] through `0.165.1` [2026-12-03] -> `404`). Pipelines must fall back to `:requirements` or the latest prior resolved version rather than treating `404` as zero dependencies.
+- **Declared vs. Resolved Semantics (`Verified through live API testing`)**:
+  - **npm**: `:dependencies` includes `dependencies` + `optionalDependencies` (including cross-platform optional packages) and excludes `devDependencies` and `peerDependencies`; bundled packages appear with `bundled: true` and `>`-delimited paths.
+  - **PyPI**: `:dependencies` evaluates PEP 508 markers for generic 64-bit Linux and excludes `extra == "..."` optional dependencies (e.g., `transformers@5.20.2`: `9` resolved direct vs `68` extra-gated requirements).
+- **Performance, Scorecard Linkage & Licensing (`Verified through live API testing` / `Verified through official documentation`)**:
+  - Measured latencies: `101–568 ms`; `:dependencies` gzipped wire size `132 B` (`zod@4.6.7`) to `6,899 B` (`jest@30.5.2`, 324 nodes / 643 edges).
+  - OpenSSF Scorecard is **not** on `GetVersion` and requires joining `relatedProjects[]` to `GET /v3/projects/{id}` (where scorecards can still be missing or >100 days old).
+  - Derived data is licensed **CC-BY 4.0**, caching is expressly permitted (`cache-control: public, max-age=3600`), and throttling is dynamic (`429`).
 
 ## 6. OSV Findings
 
