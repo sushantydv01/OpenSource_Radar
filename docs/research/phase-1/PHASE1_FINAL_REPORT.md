@@ -41,7 +41,18 @@ See [r2_deps_dev/r2_deps_dev_report.md](r2_deps_dev/r2_deps_dev_report.md) and [
 
 ## 6. OSV Findings
 
-*Pending Stream R3.*
+See [r3_osv/r3_osv_report.md](r3_osv/r3_osv_report.md) and [r3_osv/osv_endpoint_matrix.csv](r3_osv/osv_endpoint_matrix.csv).
+
+- **Verified Endpoints & Transport (`Verified through official documentation` / `Verified through live API testing`)**:
+  - Zero-auth, zero-rate-limit public access across `POST /v1/query`, `POST /v1/querybatch` (up to `1,000` queries/request returning `{id, modified}` pairs), and `GET /v1/vulns/{id}` (HTTP/1.1 `32 MiB` cap; HTTP/2 unlimited).
+  - Ecosystem strings are strictly case-sensitive (`"pypi"` -> HTTP `400 invalid ecosystem`); pagination verified on `Debian/linux` (`3,000`/page on `/v1/query`, `1,000`/page per item on `/v1/querybatch`). Withdrawn records are excluded from `/query` & `/querybatch` but returned by `GET /v1/vulns/{id}` with `withdrawn`.
+- **Duplication & Severity Traps (`Verified through live API testing`)**:
+  - **2.00x PyPI Duplication**: `PyPI/django` returned `324` raw records (`162 GHSA-*` + `162 PYSEC-*`) -> `162` unique alias clusters; `PyPI/requests` returned `16` -> `8`. Counting raw records inflates PyPI counts 2x.
+  - **Missing Severity**: `39.2%` of `PyPI/django` and `31.3%` of `PyPI/requests` raw records omit both `severity[]` and `database_specific.severity` (mostly `PYSEC-*`), recoverable via `aliases` sibling `GHSA-*` records.
+  - **Ecosystem Version Semantics**: `npm` relies primarily on `SEMVER` ranges (`3.6%` of `axios` enumerate `affected[].versions`), whereas `PyPI` uses `ECOSYSTEM` (PEP 440) with `affected[].versions` populated on `99.4%–100%` of tested records.
+- **Explainable Methodology & Licensing (`Recommended design decision` / `Verified through official documentation`)**:
+  - Separate **Dimension A (Version-Specific Active Exposure)** (alias-clustered, deterministic CVSS/severity resolution, `MAL-*` flag, minimum safe upgrade version) from **Dimension B (Historical Package Context)** so patched releases (e.g., `django@6.0.8`: 0 active) are never penalized for historical baggage.
+  - Per-source attribution required (`CC-BY 4.0` GHSA/PYSEC/NVD, `Apache 2.0` OpenSSF `MAL-*`).
 
 ## 7. npm Findings
 
