@@ -1,6 +1,6 @@
 # OpenSource Radar — Project State
 
-- **Last Updated**: 2026-12-04T17:02:00+05:30
+- **Last Updated**: 2026-12-04T17:04:00+05:30
 - **Current Phase**: Phase 2 — Architecture Design & Technical Contracts (**In Progress**)
 - **Target Branch**: `main`
 - **Remote Repository**: `https://github.com/sushantydv01/OpenSource_Radar.git`
@@ -33,8 +33,8 @@
 | A3 | `INGESTION_ARCHITECTURE.md` | Complete | `dc94bbf` |
 | A4 | `ANALYTICAL_METHODOLOGY.md` | Complete | `5625f39` |
 | A5 | `SQL_AND_EDA_SPECIFICATION.md`, `EXCEL_ANALYTICS_SPECIFICATION.md` | Complete | `6364645` |
-| A6 (API & UI) | `API_AND_FRONTEND_CONTRACTS.md` | Complete | Included in A6a commit |
-| A6 (Deploy & CI/CD) | `DEPLOYMENT_AND_CICD.md` | In Progress | Pending |
+| A6 (API & UI) | `API_AND_FRONTEND_CONTRACTS.md` | Complete | `5fd425f` |
+| A6 (Deploy & CI/CD) | `DEPLOYMENT_AND_CICD.md` | Complete | Included in A6b commit |
 | A7 | `TESTING_AND_ACCEPTANCE_STRATEGY.md`, `PHASE2_ARCHITECTURE_DECISIONS.md` | In Progress | Pending |
 | Consolidation | `PHASE2_FINAL_REPORT.md`, final `PROJECT_STATE.md` | Pending | Pending |
 
@@ -82,7 +82,8 @@
 - `dc94bbf` — `docs: design source ingestion and orchestration` (pushed & verified on `origin/main`)
 - `5625f39` — `docs: define deterministic analytical methodology` (pushed & verified on `origin/main`)
 - `6364645` — `docs: specify SQL EDA and Excel architecture` (pushed & verified on `origin/main`)
+- `5fd425f` — `docs: define frontend and API contracts` (pushed & verified on `origin/main`)
 
 ## Next Task
 
-Commit and push `API_AND_FRONTEND_CONTRACTS.md`, then commit `DEPLOYMENT_AND_CICD.md` and Stream A7 deliverables sequentially.
+Commit and push `DEPLOYMENT_AND_CICD.md`, then harmonize and commit Stream A7 (`TESTING_AND_ACCEPTANCE_STRATEGY.md` and `PHASE2_ARCHITECTURE_DECISIONS.md`) sequentially.
