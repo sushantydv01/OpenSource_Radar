@@ -1,6 +1,6 @@
 # OpenSource Radar — Project State
 
-- **Last Updated**: 2026-12-04T16:59:00+05:30
+- **Last Updated**: 2026-12-04T17:02:00+05:30
 - **Current Phase**: Phase 2 — Architecture Design & Technical Contracts (**In Progress**)
 - **Target Branch**: `main`
 - **Remote Repository**: `https://github.com/sushantydv01/OpenSource_Radar.git`
@@ -32,8 +32,9 @@
 | A2 | `CANONICAL_DATA_MODEL.md`, `DATA_CONTRACTS.md` | Complete | `aca80cd` |
 | A3 | `INGESTION_ARCHITECTURE.md` | Complete | `dc94bbf` |
 | A4 | `ANALYTICAL_METHODOLOGY.md` | Complete | `5625f39` |
-| A5 | `SQL_AND_EDA_SPECIFICATION.md`, `EXCEL_ANALYTICS_SPECIFICATION.md` | Complete | Included in A5 commit |
-| A6 | `API_AND_FRONTEND_CONTRACTS.md`, `DEPLOYMENT_AND_CICD.md` | In Progress | Pending |
+| A5 | `SQL_AND_EDA_SPECIFICATION.md`, `EXCEL_ANALYTICS_SPECIFICATION.md` | Complete | `6364645` |
+| A6 (API & UI) | `API_AND_FRONTEND_CONTRACTS.md` | Complete | Included in A6a commit |
+| A6 (Deploy & CI/CD) | `DEPLOYMENT_AND_CICD.md` | In Progress | Pending |
 | A7 | `TESTING_AND_ACCEPTANCE_STRATEGY.md`, `PHASE2_ARCHITECTURE_DECISIONS.md` | In Progress | Pending |
 | Consolidation | `PHASE2_FINAL_REPORT.md`, final `PROJECT_STATE.md` | Pending | Pending |
 
@@ -80,7 +81,8 @@
 - `aca80cd` — `docs: specify canonical data model and warehouse contracts` (pushed & verified on `origin/main`)
 - `dc94bbf` — `docs: design source ingestion and orchestration` (pushed & verified on `origin/main`)
 - `5625f39` — `docs: define deterministic analytical methodology` (pushed & verified on `origin/main`)
+- `6364645` — `docs: specify SQL EDA and Excel architecture` (pushed & verified on `origin/main`)
 
 ## Next Task
 
-Commit and push Stream A5 (`SQL_AND_EDA_SPECIFICATION.md`, `EXCEL_ANALYTICS_SPECIFICATION.md`), then harmonize and commit Streams A6 and A7 sequentially.
+Commit and push `API_AND_FRONTEND_CONTRACTS.md`, then commit `DEPLOYMENT_AND_CICD.md` and Stream A7 deliverables sequentially.
